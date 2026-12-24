@@ -16,7 +16,6 @@ config({ path: ".env.local" });
 
 import { fetchGames, fetchWinProbabilities } from "../lib/scraper";
 import { upsertResults, upsertWinProb, getExistingWinProbGameIds } from "../lib/data";
-import { REGULAR_SEASON_START_DATES } from "../lib/seasons";
 import { kstYmd } from "../lib/dates";
 
 async function main() {
@@ -26,12 +25,6 @@ async function main() {
     process.exit(1);
   }
   const season = Number(ymd.slice(0, 4));
-
-  const start = REGULAR_SEASON_START_DATES[season];
-  if (start && ymd < start) {
-    console.log(`· ${ymd}: before the ${season} season opener (${start}), nothing to do.`);
-    return;
-  }
 
   process.stdout.write(`→ ${ymd}: fetching results ... `);
   const rows = await fetchGames(season, ymd, ymd);

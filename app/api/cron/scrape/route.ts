@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { fetchGames, fetchWinProbabilities } from "@/lib/scraper";
 import { upsertResults, upsertWinProb, getExistingWinProbGameIds } from "@/lib/data";
-import { LATEST_SEASON, REGULAR_SEASON_START_DATES } from "@/lib/seasons";
+import { currentSeason } from "@/lib/seasons";
 import { kstYmd } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
@@ -38,16 +38,9 @@ async function handle(req: Request) {
 
   const season = seasonParam ? Number(seasonParam) : Number(toYmd.slice(0, 4));
 
-  // Skip days before the season opener (off-season / preseason).
-  const start = REGULAR_SEASON_START_DATES[season];
-  if (start && toYmd < start) {
-    return NextResponse.json({ ok: true, skipped: "before-season", fromYmd, toYmd });
-  }
-
-  // Adjust start range if fromYmd is before the season opener
-  const activeFromYmd = start && fromYmd < start ? start : fromYmd;
-
-  const rows = await fetchGames(season, activeFromYmd, toYmd);
+  // No opener gate: preseason games need their win probability too, and
+  // fetchGames already keeps non-regular-season games out of the standings.
+  const rows = await fetchGames(season, fromYmd, toYmd);
   const inserted = await upsertResults(rows);
 
   // Crawl the day's live win-probability paths for the detail chart. Kept
@@ -55,8 +48,8 @@ async function handle(req: Request) {
   let wpFetched = 0;
   let wpInserted = 0;
   try {
-    const excludeGameIds = await getExistingWinProbGameIds(season, activeFromYmd, toYmd);
-    const wpRows = await fetchWinProbabilities(season, activeFromYmd, toYmd, {
+    const excludeGameIds = await getExistingWinProbGameIds(season, fromYmd, toYmd);
+    const wpRows = await fetchWinProbabilities(season, fromYmd, toYmd, {
       excludeGameIds,
     });
     wpFetched = wpRows.length;
@@ -66,19 +59,19 @@ async function handle(req: Request) {
   }
 
   // Purge server-side query caches and regenerate every season page immediately.
-  revalidateTag("chart-payload");
-  revalidateTag("winprob-payload");
+  revalidateTag("chart-payload", { expire: 0 });
+  revalidateTag("winprob-payload", { expire: 0 });
   revalidatePath("/[season]", "page");
 
   return NextResponse.json({
     ok: true,
     season,
-    fromYmd: activeFromYmd,
+    fromYmd,
     toYmd,
     fetched: rows.length,
     inserted,
     winProb: { fetched: wpFetched, inserted: wpInserted },
-    latestSeason: LATEST_SEASON,
+    latestSeason: currentSeason(),
   });
 }
 

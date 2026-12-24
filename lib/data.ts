@@ -129,20 +129,23 @@ export async function getWinProbRows(season: number): Promise<WinProbRow[]> {
   }));
 }
 
-const getCachedWinProbPayload = unstable_cache(
-  async (season: number): Promise<WinProbPayload> => {
-    const rows = await getWinProbRows(season);
-    return buildWinProbPayload(season, rows);
-  },
-  ["winprob-payload"],
+// Caches the rows, not the built payload: the payload lists every game twice
+// (byGame and byDate), which pushes a full season past Next's 2 MB limit per
+// cache entry, and an oversized entry is silently never stored.
+const getCachedWinProbRows = unstable_cache(
+  async (season: number): Promise<{ rows: WinProbRow[]; updatedAt: string }> => ({
+    rows: await getWinProbRows(season),
+    updatedAt: new Date().toISOString(),
+  }),
+  ["winprob-season-rows"],
   { revalidate: false, tags: ["winprob-payload"] },
 );
 
 // `rankedTeams` (the line chart's standings) fixes win-prob team ordering so the
-// sidebar selection lines up across both chart modes. Returns a shallow copy
-// so the cached payload is never mutated.
+// sidebar selection lines up across both chart modes.
 export async function getWinProbPayload(season: number, rankedTeams?: string[]): Promise<WinProbPayload> {
-  const payload = await getCachedWinProbPayload(season);
+  const { rows, updatedAt } = await getCachedWinProbRows(season);
+  const payload = buildWinProbPayload(season, rows, new Date(updatedAt));
   if (!rankedTeams) return payload;
 
   const teamOrder = new Map(rankedTeams.map((t, idx) => [t, idx]));
@@ -175,6 +178,8 @@ export async function upsertWinProb(season: number, rows: WinProbRow[]): Promise
         teamScore: sql`excluded.team_score`,
         opponentScore: sql`excluded.opponent_score`,
         status: sql`excluded.status`,
+        inningText: sql`excluded.inning_text`,
+        livePad: sql`excluded.live_pad`,
       },
     })
     .returning({ id: teamGameWinProb.id });
@@ -207,6 +212,8 @@ async function readJsonSnapshot<T>(name: string): Promise<T[]> {
 // and if the crawl is interrupted (DB outage, deploy) those placeholders survive
 // with wp_series = {}. Excluding them would make the game permanently
 // un-crawlable, since every later backfill would keep skipping it.
+// A 'live' row is likewise incomplete: if the collector stopped mid-game, the
+// partial series must be replaced by the finished one.
 // Cancelled games are the one exception: they legitimately have no series and
 // never will, so they stay excluded.
 export async function getExistingWinProbGameIds(season: number, fromYmd: string, toYmd: string): Promise<string[]> {
@@ -219,7 +226,7 @@ export async function getExistingWinProbGameIds(season: number, fromYmd: string,
         eq(teamGameWinProb.season, season),
         gte(teamGameWinProb.gameDate, dashed(fromYmd)),
         lte(teamGameWinProb.gameDate, dashed(toYmd)),
-        sql`(coalesce(array_length(${teamGameWinProb.wpSeries}, 1), 0) > 0 or ${teamGameWinProb.status} = 'cancel')`,
+        sql`((${teamGameWinProb.status} = 'final' and coalesce(array_length(${teamGameWinProb.wpSeries}, 1), 0) > 0) or ${teamGameWinProb.status} = 'cancel')`,
       ),
     );
   // De-duplicate gameIds

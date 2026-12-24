@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
-import { LATEST_SEASON } from "@/lib/seasons";
+import { currentSeason } from "@/lib/seasons";
 
 // Shared top navigation: the "KBO 144" wordmark plus the two equal sections —
 // 시즌 (season-long margin/win-rate chart) and 경기 (per-game live win prob).
 const TABS = [
-  { key: "season", label: "시즌 승률", href: `/${LATEST_SEASON}` },
+  { key: "season", label: "시즌 승률", href: `/${currentSeason()}` },
   { key: "live", label: "경기 승리확률", href: "/live" },
 ] as const;
 
@@ -71,7 +71,7 @@ export function SiteNav({ active }: { active: TabKey }) {
   return (
     <header className="relative z-30 flex items-end gap-5 border-b border-[var(--color-line)]">
       <Link
-        href={`/${LATEST_SEASON}`}
+        href={`/${currentSeason()}`}
         className="pb-3 text-3xl font-extrabold leading-none text-[var(--color-fg)]"
       >
         KBO <span className="text-[var(--color-muted)]">144</span>

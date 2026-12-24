@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getChartPayload } from "@/lib/data";
-import { SEASONS, isValidSeason } from "@/lib/seasons";
+import { SEASONS, isValidSeason, startedSeasons } from "@/lib/seasons";
 import { emptyChartPayload, type ChartPayload } from "@/lib/stats";
 import { Dashboard } from "@/components/charts/Dashboard";
 
@@ -35,6 +35,6 @@ export default async function SeasonPage({
     payload = emptyChartPayload(season);
   }
 
-  return <Dashboard payload={payload} seasons={SEASONS} />;
+  return <Dashboard payload={payload} seasons={startedSeasons()} />;
 }
 

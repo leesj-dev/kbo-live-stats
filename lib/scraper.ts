@@ -1,6 +1,6 @@
 import { CODE_TO_TEAM } from "./teams";
 import { dashed } from "./dates";
-import { listGames, naverHeaders, naverFetch, isRegularSeason, isTrackedKboGame, type ScheduleGame } from "./naver";
+import { listGames, naverFetch, fetchRelayJson, isRegularSeason, isTrackedKboGame, type ScheduleGame } from "./naver";
 import { clampPct, complementPct, sleep, jitter } from "./utils";
 import type { WinProbRow } from "./winprob";
 
@@ -162,18 +162,8 @@ export function extractGameState(json: unknown): RelayGameState | null {
  * game state. One HTTP request — the building block for incremental live polling.
  */
 export async function fetchRelayInning(gameId: string, inning: number): Promise<{ points: RelayPoint[]; state: RelayGameState | null }> {
-  const referer = `https://m.sports.naver.com/game/${gameId}`;
-  const base = WINPROB_CANDIDATES[0].path.replace("{id}", gameId);
-  try {
-    const res = await naverFetch(`${base}?inning=${inning}`, {
-      headers: { Referer: referer },
-    });
-    if (!res.ok) return { points: [], state: null };
-    const json = await res.json();
-    return { points: extractInningPoints(json), state: extractGameState(json) };
-  } catch {
-    return { points: [], state: null };
-  }
+  const json = await fetchRelayJson(gameId, inning);
+  return { points: extractInningPoints(json), state: extractGameState(json) };
 }
 
 export type GameWinProb = {
@@ -186,26 +176,11 @@ export type GameWinProb = {
  * Fetch and parse the full-game win-probability series for one game, or null.
  */
 export async function fetchGameWinProb(gameId: string): Promise<GameWinProb | null> {
-  const referer = `https://m.sports.naver.com/game/${gameId}`;
-  const base = WINPROB_CANDIDATES[0].path.replace("{id}", gameId);
   const byNo = new Map<number, { home: number; inn: number }>(); // no → point
 
   for (let inning = 1; inning <= MAX_INNING; inning++) {
-    let res: Awaited<ReturnType<typeof naverFetch>>;
-    try {
-      res = await naverFetch(`${base}?inning=${inning}`, {
-        headers: { Referer: referer },
-      });
-    } catch {
-      continue;
-    }
-    if (!res.ok) continue;
-    let json: unknown;
-    try {
-      json = await res.json();
-    } catch {
-      continue;
-    }
+    const json = await fetchRelayJson(gameId, inning);
+    if (!json) continue;
     const pts = extractInningPoints(json);
     for (const p of pts) byNo.set(p.no, { home: p.home, inn: p.inn });
     if (!pts.length && inning >= 9) break;
@@ -257,7 +232,8 @@ function withDeterministicClose(series: number[], innings: number[], closePct: n
 }
 
 /**
- * Crawl live win probabilities for finished KBO regular-season games within
+ * Crawl live win probabilities for finished KBO games (regular season,
+ * preseason, postseason, All-Star) within
  * [fromYmd, toYmd] (inclusive, YYYYMMDD) and reduce each to per-team win-prob
  * inputs.
  */

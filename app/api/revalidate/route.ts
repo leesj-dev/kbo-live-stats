@@ -18,8 +18,12 @@ function handle(req: Request) {
   if (!authorized(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  revalidateTag("chart-payload");
-  revalidateTag("winprob-payload");
+  revalidateTag("winprob-payload", { expire: 0 });
+  // Mid-game ticks only change win-prob data; leave the season pages alone.
+  if (new URL(req.url).searchParams.get("scope") === "live") {
+    return NextResponse.json({ ok: true, revalidated: ["winprob-payload"] });
+  }
+  revalidateTag("chart-payload", { expire: 0 });
   revalidatePath("/[season]", "page");
   return NextResponse.json({ ok: true, revalidated: ["chart-payload", "winprob-payload", "/[season]"] });
 }

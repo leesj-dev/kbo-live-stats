@@ -1,13 +1,12 @@
 // Per-plate-appearance detail for the LIVE page hover tooltip. Parsed from the
 // same Naver relay feed the win-prob scraper uses, but pulling the richer fields
 // each plate appearance carries: batter, pitcher, count (B/S/O), base occupancy,
-// the plate result, and any runs scored. Fetched on demand (lazily, per game) by
-// /api/live/game/[gameId]; not stored, so it works the same for live and past games.
+// the plate result, and any runs scored. The home collector (scripts/collector.ts)
+// stores these in game_plays; /api/live/game/[gameId] serves them from there.
 
-import { naverHeaders, naverFetch } from "./naver";
+import { fetchRelayJson } from "./naver";
 import { clampPct, sleep } from "./utils";
 
-const GAME_BASE = "https://api-gw.sports.naver.com/schedule/games";
 const MAX_INNING = 15;
 
 export type PlayDetail = {
@@ -130,29 +129,27 @@ function extractPlays(tr: unknown, names: Map<string, string>, out: Map<number, 
 /**
  * Fetch one game's full per-plate detail, ordered by plate sequence. Aligns 1:1
  * with the stored win-prob series (same valid-metric filter).
+ *
+ * For a game in progress pass `live`: only the last two innings are fetched and
+ * merged onto `live.prev`.
  */
-export async function fetchGamePlays(gameId: string): Promise<PlayDetail[]> {
-  const referer = `https://m.sports.naver.com/game/${gameId}`;
-  const byNo = new Map<number, PlayDetail>();
+export async function fetchGamePlays(
+  gameId: string,
+  live?: { currentInning: number; prev: PlayDetail[] },
+): Promise<PlayDetail[]> {
+  const byNo = new Map<number, PlayDetail>(live?.prev.map((p) => [p.no, p]));
+  const firstInning = live?.prev.length ? Math.max(1, live.currentInning - 1) : 1;
+  const lastInning = live?.currentInning ?? MAX_INNING;
   const names = new Map<string, string>();
 
-  for (let inn = 1; inn <= MAX_INNING; inn++) {
-    let json: unknown;
-    try {
-      const res = await naverFetch(`${GAME_BASE}/${gameId}/relay?inning=${inn}`, {
-        headers: { Referer: referer },
-      });
-      if (!res.ok) continue;
-      json = await res.json();
-    } catch {
-      continue;
-    }
+  for (let inn = firstInning; inn <= lastInning; inn++) {
+    const json = await fetchRelayJson(gameId, inn);
     const tr = (json as { result?: { textRelayData?: unknown } })?.result?.textRelayData;
     if (!tr) continue;
     mergeNames(tr, names);
     const before = byNo.size;
     extractPlays(tr, names, byNo);
-    if (byNo.size === before && inn >= 9) break; // past the last played inning
+    if (!live && byNo.size === before && inn >= 9) break; // past the last played inning
     await sleep(30);
   }
 

@@ -150,7 +150,7 @@ function buildLiveRows(game: ScheduleGame, home: number[], innings: number[], st
 const LIVE_WINDOW_LEAD_MS = 10 * 60 * 1000; // 10 min
 const LIVE_WINDOW_TAIL_MS = 6 * 60 * 60 * 1000; // 6 h
 
-// Today's KBO regular-season and postseason slate from the Naver schedule. No database access,
+// Today's KBO slate (regular season, preseason, postseason, All-Star) from the Naver schedule. No database access,
 // so the live cron can call this to decide whether it needs to touch Neon at all.
 export async function listTodayKboGames(ymd: string): Promise<ScheduleGame[]> {
   const dash = dashed(ymd);

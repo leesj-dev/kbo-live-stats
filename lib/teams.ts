@@ -13,7 +13,13 @@ export const TEAM_CODES: Record<string, string> = {
 };
 
 // Reverse lookup: Naver code -> Korean name
-export const CODE_TO_TEAM: Record<string, string> = Object.fromEntries(Object.entries(TEAM_CODES).map(([name, code]) => [code, name]));
+// Includes the two All-Star squads, which appear only on the LIVE board; they are
+// kept out of TEAM_CODES / TEAM_NAMES so they never count as season teams.
+export const CODE_TO_TEAM: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(TEAM_CODES).map(([name, code]) => [code, name])),
+  EA: "드림",
+  WE: "나눔",
+};
 
 export const TEAM_NAMES = Object.keys(TEAM_CODES);
 
@@ -29,6 +35,8 @@ export const TEAM_FULL_NAMES: Record<string, string> = {
   NC: "NC 다이노스",
   두산: "두산 베어스",
   키움: "키움 히어로즈",
+  드림: "드림 올스타",
+  나눔: "나눔 올스타",
 };
 
 // Chart line colors, tuned for contrast on the dark background.
@@ -43,6 +51,8 @@ export const TEAM_COLORS: Record<string, string> = {
   NC: "#AF917B",
   두산: "#534DB0",
   키움: "#B0764A",
+  드림: "#1176F2",
+  나눔: "#EA0029",
 };
 
 export function getTeamShortName(team: string, season?: number | string): string {

@@ -74,6 +74,32 @@ export function naverFetch(
   });
 }
 
+const RELAY_TTL_MS = 30_000;
+const relayCache = new Map<string, { at: number; json: unknown }>();
+
+// One inning of a game's relay feed, or null on any failure. The win-prob and
+// per-plate parsers read the same payload, so successful responses are shared
+// for a few seconds instead of being requested twice. The TTL stays below the
+// 1-minute polling interval, so every tick still sees fresh data.
+export async function fetchRelayJson(gameId: string, inning: number): Promise<unknown | null> {
+  const now = Date.now();
+  for (const [k, v] of relayCache) if (now - v.at > RELAY_TTL_MS) relayCache.delete(k);
+  const key = `${gameId}:${inning}`;
+  const hit = relayCache.get(key);
+  if (hit) return hit.json;
+  try {
+    const res = await naverFetch(`${SCHEDULE_URL}/${gameId}/relay?inning=${inning}`, {
+      headers: { Referer: `https://m.sports.naver.com/game/${gameId}` },
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    relayCache.set(key, { at: Date.now(), json });
+    return json;
+  } catch {
+    return null;
+  }
+}
+
 export type ScheduleGame = {
   gameId: string;
   gameDate: string; // YYYY-MM-DD
@@ -102,8 +128,14 @@ export function isPreseason(roundCode?: string): boolean {
   return roundCode === "kbo_e" || roundCode === "kbo_s";
 }
 
+export function isAllStar(roundCode?: string): boolean {
+  return roundCode === "kbo_as";
+}
+
+// Everything the win-probability board covers: regular season, preseason,
+// postseason, and the All-Star game.
 export function isTrackedKboGame(roundCode?: string): boolean {
-  return isRegularSeason(roundCode) || isPostseason(roundCode) || isPreseason(roundCode);
+  return isRegularSeason(roundCode) || isPostseason(roundCode) || isPreseason(roundCode) || isAllStar(roundCode);
 }
 
 type RawGame = Partial<ScheduleGame>;

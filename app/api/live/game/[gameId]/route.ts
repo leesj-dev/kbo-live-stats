@@ -18,14 +18,18 @@ export async function GET(_req: Request, { params }: { params: Promise<{ gameId:
     if (dbPlays && dbPlays.length > 0) {
       return NextResponse.json(
         { gameId, plays: dbPlays },
-        { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" } },
+        { headers: { "Cache-Control": "public, s-maxage=20, stale-while-revalidate=60" } },
       );
     }
   } catch (err) {
     console.error(`Failed to read plays from DB for ${gameId}:`, err);
   }
 
-  // 2. Fall back to live scraping if not yet in DB
+  // 2. Fall back to live scraping if not yet in DB. Naver drops requests from
+  // Vercel, so there it would only burn function time until every inning times out.
+  if (process.env.VERCEL) {
+    return NextResponse.json({ gameId, plays: [] }, { headers: { "Cache-Control": "public, s-maxage=20, stale-while-revalidate=60" } });
+  }
   const plays = await fetchGamePlays(gameId);
   if (plays.length > 0) {
     upsertGamePlays(gameId, plays).catch((err) =>

@@ -15,13 +15,19 @@ export const REGULAR_SEASON_START_DATES: Record<number, string> = {
   2024: "20240323",
   2025: "20250322",
   2026: "20260328",
+  2027: "20270320",
 };
 
 export const SEASONS = Object.keys(REGULAR_SEASON_START_DATES)
   .map(Number)
   .sort((a, b) => b - a); // newest first
 
-export const LATEST_SEASON = SEASONS[0];
+// Seasons whose opener has arrived (KST), newest first. A future season can be
+// registered in REGULAR_SEASON_START_DATES early without becoming the default
+// view: the site switches over by itself on opening day.
+export const startedSeasons = (today: string = kstYmd()) => SEASONS.filter((s) => REGULAR_SEASON_START_DATES[s] <= today);
+
+export const currentSeason = (today?: string) => startedSeasons(today)[0];
 
 export const isValidSeason = (year: number) => year in REGULAR_SEASON_START_DATES;
 

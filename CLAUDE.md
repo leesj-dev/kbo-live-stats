@@ -19,6 +19,7 @@ Data backfill / maintenance (all read `.env.local`; crawl scripts hit the Naver 
 npm run seed [-- 2025]            # backfill game results (all seasons, or one)
 npm run seed:winprob [-- 2025]    # backfill win-probability rows (seasons >= 2024 only)
 npm run scrape:today [-- 20260613]  # single-day top-up (results + win prob) + revalidate
+npm run collect [-- --once]      # home collector: live + daily crawl from this Mac (see Scrape cadences)
 npm run snapshot -- 2025          # write data/2025.json for offline (no-DB) preview
 npm run snapshot:winprob -- 2025 [--mock]  # data/2025-winprob.json (--mock = synthetic, no network)
 npm run probe:winprob [-- <gameId>]   # diagnose the relay endpoint shape
@@ -26,7 +27,7 @@ npm run verify:winprob -- <gameId>    # dump one game's extracted win-prob serie
 ```
 
 Notes:
-- **There is no test suite** and **no working linter**. `npm run lint` invokes the deprecated `next lint`, which prompts interactively because no ESLint config exists — don't rely on it. Use `npx tsc --noEmit` to verify changes.
+- **There is no test suite** and **no linter**. Use `npx tsc --noEmit` to verify changes.
 - To preview without a database, run a `snapshot*` script (or `snapshot:winprob -- 2025 --mock`) and `npm run dev` — the app reads `data/*.json` when `DATABASE_URL` is unset.
 
 ## Architecture
@@ -59,17 +60,20 @@ The two DB tables are **deliberately independent**: the season line chart works 
 
 `GET https://api-gw.sports.naver.com/schedule/games/{gameId}/relay?inning={n}` returns `result.textRelayData.textRelays[]`, one entry per plate appearance. A full game = the union of innings `1..N` (extra innings included), de-duplicated by the global plate sequence `no`. From it the code derives:
 - the **win-probability series** (`lib/scraper.ts` `extractInningPoints` → `homeTeamWinRate`), and
-- the **per-plate detail** for tooltips (`lib/plays.ts` — batter/pitcher/count/bases/result), fetched on demand and never stored.
+- the **per-plate detail** for tooltips (`lib/plays.ts` — batter/pitcher/count/bases/result), stored in `game_plays` by the collector.
 
 Each team's own win prob is stored; the opponent's is always `100 − ours`. The shape was reverse-engineered; `probe:winprob` / `verify:winprob` exist to re-confirm it if Naver changes things.
 
-### Scrape cadences (two crons, both external)
+### Scrape cadences (home collector)
 
-`vercel.json` is empty and **carries no cron config** — Vercel Hobby cron is daily-only, so both schedules are driven by an **external scheduler (e.g. cron-job.org)** sending `Authorization: Bearer ${CRON_SECRET}`:
-- **`/api/cron/scrape`** (daily, ~midnight KST) — crawls yesterday+today results and win prob, upserts, then revalidates.
-- **`/api/cron/live`** (~1 min, external scheduler) — **schedule-gated before any DB access**: each tick first fetches the Naver schedule (`listTodayKboGames`) and, via `hasActiveLiveWindow`, returns immediately without touching Neon unless a game is live or within `[firstPitch − 10 min, firstPitch + 6 h]`. This lets the Neon compute scale to zero overnight, on off-days, after the season, and in seasons not yet in the table (the old `today < opener` guard didn't). When active, it polls only the current inning and merges onto the stored series (`lib/live.ts`); when a game finishes it folds the result into `team_game_results` through the normal finished-game pipeline (the daily scrape backfills anything missed past the 6 h tail).
+Since late October 2026 Naver drops requests coming from Vercel, so crawling runs on a **home Mac**, not in the deployment: `scripts/collector.ts` crawls, writes to Neon, and calls the site's `/api/revalidate`. Install it as a LaunchAgent with `scripts/collector-launchd.sh install` (`status` / `uninstall`; log in `~/Library/Logs/kbo-collector.log`). The Mac must stay awake during games.
+- **Live tick** (1 min): `lib/collect.ts` `collectLive` + `collectPlays`, only while `hasActiveLiveWindow` holds — a game is live or within `[firstPitch − 10 min, firstPitch + 6 h]`. Outside it, only the Naver schedule is checked (30 min; 6 h in winter), so Neon can scale to zero.
+- **Catch-up** (at start and daily after 05:00 KST): re-checks the last 7 days and fills in missing results, win prob, and per-plate detail.
+- Failures back off up to 30 min. Keep the request volume low; don't add proxies.
 
-`/api/revalidate` (POST, same bearer auth) purges caches without re-scraping — used by the standalone `scrape:today` script, which can't call `revalidateTag` from its own process.
+`/api/cron/scrape` and `/api/cron/live` still exist but cannot reach Naver from Vercel; their external cron-job.org jobs should stay disabled.
+
+`/api/revalidate` (POST, `CRON_SECRET` bearer auth) purges caches without re-scraping — used by the collector and `scrape:today`, which can't call `revalidateTag` from their own process. `?scope=live` purges only win-prob data.
 
 ### Rendering & caching
 
@@ -86,7 +90,8 @@ Each team's own win prob is stored; the opponent's is always `100 − ours`. The
 ## Conventions & gotchas
 
 - **Dates**: crawl-range math uses `YYYYMMDD` strings in **KST** everywhere (`lib/dates.ts` `kstYmd`, `dashed`); Postgres `date` columns store `YYYY-MM-DD`. Don't introduce `Date`-object timezone math into the crawl path.
-- **Seasons**: `lib/seasons.ts` is the source of truth — opening dates per year (2015–2026), `LATEST_SEASON`, and `seasonCrawlRange`. Win-prob only exists for **2024+** (`fetchWinProbabilities` returns `[]` below 2024; the detail toggle is gated by `DETAIL_MIN_SEASON = 2024` in `Dashboard`).
+- **Seasons**: `lib/seasons.ts` is the source of truth — opening dates per year (2015–2027), `currentSeason()` / `startedSeasons()` (a registered future season becomes the default view on opening day), and `seasonCrawlRange`. Win-prob only exists for **2024+** (`fetchWinProbabilities` returns `[]` below 2024; the detail toggle is gated by `DETAIL_MIN_SEASON = 2024` in `Dashboard`).
+- **Game types**: the LIVE board covers preseason, postseason, and the All-Star game (`isTrackedKboGame`); season standings and the detail chart use regular-season games only.
 - **Teams**: `lib/teams.ts` maps Korean names ↔ Naver codes (`TEAM_CODES`, `CODE_TO_TEAM`) and holds colors. `getTeamShortName` / `getTeamFullName` handle franchise renames by season (SK 와이번스 → SSG 랜더스 after 2020; 넥센 → 키움 after 2018) — always pass the season when displaying a team name.
 - **Scraper requests must look like a browser**: `naverHeaders()` (with a `Referer`) is required or the API gateway returns 403. All scraping goes through `lib/naver.ts` / `lib/scraper.ts`.
 - **Upserts are idempotent**, keyed on `(team, gameId)`. Results only refresh the score on conflict; live win-prob overwrites the whole row (every field changes tick to tick).
