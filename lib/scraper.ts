@@ -173,14 +173,21 @@ export type GameWinProb = {
 };
 
 /**
- * Fetch and parse the full-game win-probability series for one game, or null.
+ * Fetch and parse the full-game win-probability series for one game, or null
+ * when any inning could not be fetched.
  */
 export async function fetchGameWinProb(gameId: string): Promise<GameWinProb | null> {
   const byNo = new Map<number, { home: number; inn: number }>(); // no → point
 
   for (let inning = 1; inning <= MAX_INNING; inning++) {
-    const json = await fetchRelayJson(gameId, inning);
-    if (!json) continue;
+    let json = await fetchRelayJson(gameId, inning);
+    if (!json) {
+      await sleep(jitter(250, 600));
+      json = await fetchRelayJson(gameId, inning);
+    }
+    // Innings past the end still answer (with no relays), so this is a failure.
+    // A series with a hole would be stored as final and never crawled again.
+    if (!json) return null;
     const pts = extractInningPoints(json);
     for (const p of pts) byNo.set(p.no, { home: p.home, inn: p.inn });
     if (!pts.length && inning >= 9) break;
