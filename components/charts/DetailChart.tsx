@@ -63,8 +63,8 @@ function applyOutcome(state: CumState, wpClose: number) {
 
 // Append one slot's worth of points (a game on the game axis, a date — possibly
 // a doubleheader — on the date axis). The win-probability percentages are mapped
-// onto the cumulative y-axis: with `k` decided games in the slot and the team at
-// `prev` beforehand, 100% counts all k as wins, 0% as losses, linear in between.
+// onto the cumulative y-axis: 100% counts the game as a win on top of the record
+// before it, 0% as a loss, linear in between.
 function appendWpPoints(opts: {
   pts: Point[];
   team: string;
@@ -81,30 +81,32 @@ function appendWpPoints(opts: {
 }) {
   const { pts, team, wpGame, games, xStart, gameNo, prev, yAxis, rMin, rMax, maxPtsPerSlot, windowSize } = opts;
 
-  // Win rate only ever counts games that are (or will likely become) decided:
-  // a live game counts provisionally — it's probably headed for a decision —
-  // but a finished draw never does, since KBO win rate excludes draws from
-  // both the wins and decided-games tallies.
-  const kDecided = games.filter((g) => g.live || wpOutcome(g.wpClose) !== "d").length;
-  const decided = prev.wins + prev.losses + kDecided;
+  // Each sub-game starts from the record the previous one left behind, so a split
+  // doubleheader ends where the standings do.
+  const cum = { ...prev };
+  const samples = games.flatMap((g) => {
+    const { wins, losses, margin } = cum;
+    if (!g.live) applyOutcome(cum, g.wpClose);
 
-  // Margin, unlike win rate, is symmetric around the 50%-win-prob toss-up, so
-  // every game's own path is worth drawing — including a finished draw's —
-  // since it necessarily lands back on `prev.margin` once win prob returns to
-  // 50% (a draw's wpClose is pinned there; see outcomePct in lib/scraper.ts).
-  // Excluding draws here is what collapsed their whole slot into a flat line.
-  const kMargin = games.length;
-  const mapPct = (pctValue: number) =>
-    yAxis === "margin"
-      ? prev.margin - kMargin + (pctValue / 100) * (2 * kMargin)
-      : decided > 0
-        ? (prev.wins + kDecided * (pctValue / 100)) / decided
-        : 0;
+    // Win rate only ever counts games that are (or will likely become) decided:
+    // a live game counts provisionally — it's probably headed for a decision —
+    // but a finished draw never does, since KBO win rate excludes draws from
+    // both the wins and decided-games tallies. Margin is symmetric around the
+    // 50% toss-up, so even a draw's path is worth drawing: its wpClose is pinned
+    // to 50 (lib/scraper.ts), which lands back on the starting margin.
+    const counted = g.live || wpOutcome(g.wpClose) !== "d" ? 1 : 0;
+    const decided = wins + losses + counted;
+    const toY = (pctValue: number) =>
+      yAxis === "margin" ? margin - 1 + pctValue / 50 : decided > 0 ? (wins + counted * (pctValue / 100)) / decided : 0;
 
-  // Merge doubleheader series into one path across the slot.
-  const allWp = games.flatMap((g) => g.series);
-  const allInnings = games.flatMap((g) => g.innings);
-  const n = allWp.length;
+    const smoothed = smoothSeries(g.series, windowSize);
+    return g.series.map((wp, i) => {
+      // A finished game must land exactly on its outcome, not on the average.
+      const smoothWp = i === g.series.length - 1 && !g.live ? wp : smoothed[i];
+      return { wp, smoothWp, inning: g.innings[i], y: toY(smoothWp) };
+    });
+  });
+  const n = samples.length;
 
   // Reserve trailing space for a live game's minimum remaining plate appearances
   // (≈ outs left). The played points fill `n / nTotal` of the slot and the line
@@ -115,7 +117,6 @@ function appendWpPoints(opts: {
   const nTotal = n + padTotal;
 
   if (n >= 2) {
-    const smoothed = smoothSeries(allWp, windowSize);
     // Decimate to roughly screen resolution. A smoothed line needs at most ~1
     // vertex per horizontal pixel, but a per-pitch series packs 100+ samples
     // into a slot that may be only a few pixels wide. Keeping the original
@@ -128,14 +129,9 @@ function appendWpPoints(opts: {
       const p = keep === n ? i : Math.round((i * (n - 1)) / (keep - 1));
       const x = xStart + (p + 1) / nTotal;
       if (x < rMin - 1 || x > rMax + 1) continue;
-      const isLastOfFinished = p === n - 1 && games.every((g) => !g.live);
-      const val = isLastOfFinished ? allWp[p] : smoothed[p];
       pts.push({
         x,
-        y: mapPct(val),
-        wp: allWp[p],
-        smoothWp: val,
-        inning: allInnings[p],
+        ...samples[p],
         game: gameNo,
         date: wpGame.date,
         c: wpGame,
@@ -148,7 +144,7 @@ function appendWpPoints(opts: {
     if (x >= rMin - 1 && x <= rMax + 1) {
       pts.push({
         x,
-        y: mapPct(wpGame.wpClose),
+        y: yAxis === "margin" ? cum.margin : cum.wins + cum.losses > 0 ? cum.wins / (cum.wins + cum.losses) : 0,
         wp: wpGame.wpClose,
         smoothWp: wpGame.wpClose,
         inning: 9,
@@ -161,7 +157,7 @@ function appendWpPoints(opts: {
   }
 }
 
-function buildSeriesList(
+export function buildSeriesList(
   winProb: WinProbPayload,
   visibleTeams: string[],
   xAxis: XAxis,

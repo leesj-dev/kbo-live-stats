@@ -96,7 +96,8 @@ export function buildXTicks(xAxis: XAxis, rMin: number, rMax: number, dates: str
   }
   const n = dates.length;
   if (n === 0) return [];
-  const lo = Math.max(0, Math.ceil(rMin - 1));
+  // The range can outrun `dates` for a render after the dataset shrinks.
+  const lo = Math.min(n - 1, Math.max(0, Math.ceil(rMin - 1)));
   const hi = Math.min(n - 1, Math.floor(rMax));
   if (hi <= lo) return [{ x: lo, label: fmtMonthDay(dates[lo]) }];
   const tickTarget = narrow ? 7 : 16;
@@ -116,11 +117,12 @@ export function computeYDomain(
 ): { yMin: number; yMax: number } {
   let yLo = Infinity;
   let yHi = -Infinity;
+  const xLo = rMin - 1; // lines start at the plot's left edge, one slot before rMin
 
   for (const team of visibleTeams) {
     if (xAxis === "game") {
       for (const p of payload.byGame[team] ?? []) {
-        if (p.game < rMin || p.game > rMax) continue;
+        if (p.game < xLo || p.game > rMax) continue;
         const y = yAxis === "margin" ? p.margin : p.winRate;
         if (y < yLo) yLo = y;
         if (y > yHi) yHi = y;
@@ -128,7 +130,7 @@ export function computeYDomain(
     } else {
       const arr = payload.byDate[team] ?? [];
       arr.forEach((p, i) => {
-        if (i < rMin || i > rMax) return;
+        if (i < xLo || i > rMax) return;
         const v = yAxis === "margin" ? p.margin : p.winRate;
         if (v == null) return;
         if (v < yLo) yLo = v;
