@@ -80,6 +80,7 @@ export function SeasonDropdown({
 
       {open && (
         <ul
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
           role="listbox"
           className="scroll-thin absolute right-0 z-30 mt-2 max-h-72 w-32 overflow-y-auto rounded-2xl border border-[var(--color-line-strong)] bg-[var(--color-panel-2)] p-1 shadow-2xl shadow-black/50"
         >

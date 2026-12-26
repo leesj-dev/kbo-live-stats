@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import { wpOutcome, type WpGame, type WinProbPayload } from "@/lib/winprob";
 import type { ChartPayload } from "@/lib/stats";
 import { TEAM_COLORS, getTeamShortName } from "@/lib/teams";
@@ -339,8 +339,7 @@ export function DetailChart({
   // the line would freeze for a whole date unit and then jump when rMax crosses
   // the next point. Interpolating keeps the line (and end label) advancing
   // smoothly during playback. Returns the path and its interpolated endpoint.
-  const clipSeries = useCallback(
-    (pts: Point[]): { d: string; ex: number; ey: number } | null => {
+  const clipSeries = (pts: Point[]): { d: string; ex: number; ey: number } | null => {
       const cmds: string[] = [];
       let ex = NaN;
       let ey = NaN;
@@ -363,9 +362,7 @@ export function DetailChart({
       }
       if (cmds.length === 0) return null;
       return { d: cmds.join(" "), ex, ey };
-    },
-    [sx, sy, rMax],
-  );
+  };
 
   const { svgRef, hover, onMove, onLeave } = useChartHover<Point>({
     series: seriesList,

@@ -8,7 +8,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev          # Next.js dev server (http://localhost:3000)
 npm run build        # production build
 npm run start        # serve the production build
-npx tsc --noEmit     # typecheck — the real "lint" here (see note below)
+npx tsc --noEmit     # typecheck
+npm run lint         # oxlint (lint:fix to autofix)
+npm run fmt          # oxfmt (fmt:check to verify only)
 npm test             # unit tests for standings, charts, scraping, live merging, and the data layer (no network or DB)
 
 npm run db:push      # push lib/db/schema.ts to Neon via drizzle-kit (no migration files)
@@ -29,7 +31,7 @@ npm run verify:winprob -- <gameId>    # dump one game's extracted win-prob serie
 ```
 
 Notes:
-- There is **no linter**. Use `npm test` and `npx tsc --noEmit` to verify changes. Tests cover pure `lib/` logic only and mock the Naver relay.
+- Verify changes with `npm test`, `npx tsc --noEmit`, `npm run lint`, and `npm run fmt:check`. Lint config is `.oxlintrc.json`, format config is `.oxfmtrc.json` (Markdown is not formatted). Tests cover pure `lib/` logic only and mock the Naver relay.
 - To preview without a database, run a `snapshot*` script (or `snapshot:winprob -- 2025 --mock`) and `npm run dev` — the app reads `data/*.json` when `DATABASE_URL` is unset.
 
 ## Architecture

@@ -68,10 +68,10 @@ async function ogCard(icon: string, payload: ChartPayload): Promise<Buffer> {
     (
       <div style={{ width: W, height: H, display: "flex", background: "linear-gradient(180deg, #1d1d21, #09090b 65%)", fontFamily: "Pretendard" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={dataUri(chartSvg(payload))} width={W} height={H} style={{ position: "absolute", left: 0, top: 0 }} />
+        <img alt="" src={dataUri(chartSvg(payload))} width={W} height={H} style={{ position: "absolute", left: 0, top: 0 }} />
         <div style={{ display: "flex", alignItems: "center", position: "absolute", left: 72, top: 64 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={dataUri(icon)} width={124} height={124} />
+          <img alt="" src={dataUri(icon)} width={124} height={124} />
           <div style={{ display: "flex", flexDirection: "column", marginLeft: 34 }}>
             <div style={{ display: "flex", fontSize: 84, fontWeight: 800, lineHeight: 1, color: "#f4f4f5" }}>
               KBO <span style={{ color: "#a1a1aa", marginLeft: 20 }}>144</span>

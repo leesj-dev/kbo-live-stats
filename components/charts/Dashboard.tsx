@@ -55,6 +55,8 @@ export function Dashboard({
 
     const timer = setTimeout(() => setShouldAnimate(false), 1200);
     return () => clearTimeout(timer);
+    // Mount-only: restores the view from the URL once.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -72,6 +74,7 @@ export function Dashboard({
   // need to detect the final-count rising, so the previous count lives in a ref
   // rather than state — the fetched cards are never rendered here. The endpoint
   // is edge-cached, so this stays cheap no matter how many tabs are open.
+  const [liveTeams, setLiveTeams] = useState<Set<string> | null>(null); // null until the first poll
   const prevFinalCountRef = useRef<number | null>(null);
   useEffect(() => {
     let alive = true;
@@ -113,8 +116,6 @@ export function Dashboard({
   }, [router]);
 
   const [winProb, setWinProb] = useState<WinProbPayload | null>(initialWinProb);
-  const [isLoadingWp, setIsLoadingWp] = useState(false);
-  const [liveTeams, setLiveTeams] = useState<Set<string> | null>(null); // null until the first poll
 
   const unfinishedTeamsToday = useMemo(() => {
     // The poll is the fresher source; the win-prob payload may predate a final out.
@@ -146,7 +147,6 @@ export function Dashboard({
     if (initialWinProb) return;
     let alive = true;
     const fetchWp = async () => {
-      setIsLoadingWp(true);
       try {
         const res = await fetch(`/api/charts/${payload.season}?v=${encodeURIComponent(payload.updatedAt)}`);
         if (!res.ok) throw new Error("Fetch failed");
@@ -156,10 +156,6 @@ export function Dashboard({
         }
       } catch (err) {
         console.error("Failed to load win probability data:", err);
-      } finally {
-        if (alive) {
-          setIsLoadingWp(false);
-        }
       }
     };
     fetchWp();
@@ -571,7 +567,7 @@ export function Dashboard({
             <span className="text-[16px] font-semibold text-[var(--color-fg)]">순위</span>
           </div>
           <ul className="scroll-thin flex flex-col gap-0.5">
-            {standings.map((s, i) => {
+            {standings.map((s) => {
               const noData = isDetailed && (!winProb || !winProb.teams.includes(s.team));
               const off = hidden.has(s.team) || noData;
               const hi = highlight === s.team;

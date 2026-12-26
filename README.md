@@ -102,7 +102,14 @@ npm run seed:winprob -- 2025      # 승리확률 백필 (2024+)
 npm run dev
 ```
 
-검증은 `npx tsc --noEmit`로 합니다. (테스트 스위트와 린터는 없습니다.)
+변경 사항은 아래 명령으로 검증합니다.
+
+```bash
+npm test                # 단위 테스트
+npx tsc --noEmit        # 타입 검사
+npm run lint            # oxlint (자동 수정: npm run lint:fix)
+npm run fmt:check       # oxfmt (적용: npm run fmt)
+```
 
 ## Vercel 배포
 

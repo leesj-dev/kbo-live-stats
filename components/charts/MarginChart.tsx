@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import type { ChartPayload } from "@/lib/stats";
 import { TEAM_COLORS, getTeamShortName, getTeamFullName } from "@/lib/teams";
 import {
@@ -131,10 +131,7 @@ export function MarginChart({
     [xAxis, rMin, rMax, payload.dates, narrow],
   );
 
-  const linePath = useCallback(
-    (pts: Pt[]) => pts.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.x).toFixed(1)} ${sy(p.y).toFixed(1)}`).join(" "),
-    [sx, sy],
-  );
+  const linePath = (pts: Pt[]) => pts.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.x).toFixed(1)} ${sy(p.y).toFixed(1)}`).join(" ");
 
   const { svgRef, hover, onMove, onLeave } = useChartHover<Pt>({
     series,

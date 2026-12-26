@@ -6,7 +6,6 @@ import { teamGameResults, teamGameWinProb, gamePlays } from "./db/schema";
 import type { GameResultRow } from "./scraper";
 import { buildChartPayload, type ChartPayload, type StatRow } from "./stats";
 import { buildWinProbPayload, type WinProbPayload, type WinProbRow } from "./winprob";
-import { listGames, type ScheduleGame } from "./naver";
 import { CODE_TO_TEAM } from "./teams";
 import { complementPct } from "./utils";
 import type { LiveUpsertRow, LiveGameCard } from "./live";
