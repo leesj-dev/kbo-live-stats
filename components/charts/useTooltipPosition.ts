@@ -5,10 +5,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 // Positions an absolutely-placed tooltip near a point given in SVG viewBox
 // coordinates: horizontally centered and clamped to the chart container,
 // above the point unless that would overflow the top edge.
-export function useTooltipPosition(
-  point: { vx: number; vy: number } | null,
-  view: { W: number; H: number },
-) {
+export function useTooltipPosition(point: { vx: number; vy: number } | null, view: { W: number; H: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [style, setStyle] = useState<React.CSSProperties>({ opacity: 0 });
 

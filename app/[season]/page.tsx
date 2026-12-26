@@ -17,11 +17,7 @@ export function generateStaticParams() {
   return SEASONS.map((season) => ({ season: String(season) }));
 }
 
-export default async function SeasonPage({
-  params,
-}: {
-  params: Promise<{ season: string }>;
-}) {
+export default async function SeasonPage({ params }: { params: Promise<{ season: string }> }) {
   const { season: seasonStr } = await params;
   const season = Number(seasonStr);
   if (!Number.isInteger(season) || !isValidSeason(season)) notFound();
@@ -37,4 +33,3 @@ export default async function SeasonPage({
 
   return <Dashboard payload={payload} seasons={startedSeasons()} />;
 }
-

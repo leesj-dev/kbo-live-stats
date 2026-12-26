@@ -49,7 +49,14 @@ export function useChartHover<P>({
 
   const syncHover = useCallback(
     (mx: number, my: number) => {
-      const chosen = pickHoverPoint(seriesRef.current, projectRef.current, mx, my, stickyTeamRef.current, narrowRef.current);
+      const chosen = pickHoverPoint(
+        seriesRef.current,
+        projectRef.current,
+        mx,
+        my,
+        stickyTeamRef.current,
+        narrowRef.current,
+      );
       if (chosen) {
         setHover((prev) =>
           prev && prev.team === chosen.team && prev.pt === chosen.pt && prev.px === chosen.px && prev.py === chosen.py

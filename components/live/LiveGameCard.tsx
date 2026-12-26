@@ -26,7 +26,11 @@ function StatusPill({ c }: { c: Card }) {
   return (
     <span
       className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 mt-0.5 text-[11px] font-semibold"
-      style={live ? { background: `${LIVE_RED}1f`, color: LIVE_RED } : { background: "var(--color-panel-2)", color: "var(--color-muted)" }}
+      style={
+        live
+          ? { background: `${LIVE_RED}1f`, color: LIVE_RED }
+          : { background: "var(--color-panel-2)", color: "var(--color-muted)" }
+      }
     >
       {live && (
         <span className="relative flex h-1.5 w-1.5">
@@ -34,10 +38,7 @@ function StatusPill({ c }: { c: Card }) {
             className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-75"
             style={{ background: LIVE_RED }}
           />
-          <span
-            className="relative inline-flex h-1.5 w-1.5 rounded-full"
-            style={{ background: LIVE_RED }}
-          />
+          <span className="relative inline-flex h-1.5 w-1.5 rounded-full" style={{ background: LIVE_RED }} />
         </span>
       )}
       {text}
@@ -46,20 +47,28 @@ function StatusPill({ c }: { c: Card }) {
 }
 
 // One team's row in the header: color dot, name, score, current win prob.
-function TeamLine({ team, score, wp, color, season }: { team: string; score: number | null; wp: number | null; color: string; season?: number }) {
+function TeamLine({
+  team,
+  score,
+  wp,
+  color,
+  season,
+}: {
+  team: string;
+  score: number | null;
+  wp: number | null;
+  color: string;
+  season?: number;
+}) {
   return (
     <div className="flex items-center gap-2">
-      <span
-        className="h-2.5 w-2.5 shrink-0 rounded-full"
-        style={{ background: color }}
-      />
-      <span className="flex-1 truncate text-[13px] font-semibold text-[var(--color-fg)]">{getTeamFullName(team, season)}</span>
+      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} />
+      <span className="flex-1 truncate text-[13px] font-semibold text-[var(--color-fg)]">
+        {getTeamFullName(team, season)}
+      </span>
       <span className="tnum text-[15px] font-bold text-[var(--color-fg)]">{score ?? "–"}</span>
       {wp != null && (
-        <span
-          className="tnum w-9 shrink-0 text-right text-[12px] font-semibold"
-          style={{ color }}
-        >
+        <span className="tnum w-9 shrink-0 text-right text-[12px] font-semibold" style={{ color }}>
           {Math.round(wp)}%
         </span>
       )}
@@ -77,12 +86,7 @@ function BaseDiamond({ bases }: { bases: [boolean, boolean, boolean] }) {
     [5, 14], // 3rd
   ];
   return (
-    <svg
-      viewBox="0 0 26 21"
-      width={34}
-      height={28}
-      className="shrink-0"
-    >
+    <svg viewBox="0 0 26 21" width={34} height={28} className="shrink-0">
       {pos.map(([cx, cy], i) => (
         <polygon
           key={i}
@@ -100,17 +104,11 @@ function BaseDiamond({ bases }: { bases: [boolean, boolean, boolean] }) {
 function InningMark({ inn, isTop }: { inn: number; isTop: boolean }) {
   return (
     <div className="flex shrink-0 flex-col items-center leading-none">
-      <span
-        className="text-[7px]"
-        style={{ color: isTop ? LIVE_RED : EMPTY_DOT }}
-      >
+      <span className="text-[7px]" style={{ color: isTop ? LIVE_RED : EMPTY_DOT }}>
         ▲
       </span>
       <span className="tnum text-[17px] font-bold text-[var(--color-fg)]">{inn}</span>
-      <span
-        className="text-[7px]"
-        style={{ color: isTop ? EMPTY_DOT : LIVE_RED }}
-      >
+      <span className="text-[7px]" style={{ color: isTop ? EMPTY_DOT : LIVE_RED }}>
         ▼
       </span>
     </div>
@@ -138,18 +136,8 @@ function CountRow({ label, filled, total, color }: { label: string; filled: numb
 // are solid; the baseball's stitches are carved out in the tooltip background.
 function BallIcon() {
   return (
-    <svg
-      viewBox="0 0 16 16"
-      width="13"
-      height="13"
-      className="shrink-0"
-    >
-      <circle
-        cx="8"
-        cy="8"
-        r="6.3"
-        fill="currentColor"
-      />
+    <svg viewBox="0 0 16 16" width="13" height="13" className="shrink-0">
+      <circle cx="8" cy="8" r="6.3" fill="currentColor" />
       <path
         d="M4.4 4.4 Q6.6 8 4.4 11.6"
         fill="none"
@@ -171,13 +159,7 @@ function BatIcon() {
   // Baseball-bat silhouette: fat rounded barrel (top-right) tapering down a
   // shaft to a thin handle with a flared knob (bottom-left).
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width="14"
-      height="14"
-      className="shrink-0"
-      fill="currentColor"
-    >
+    <svg viewBox="0 0 24 24" width="14" height="14" className="shrink-0" fill="currentColor">
       <path d="M20.41 7.41 L16.56 10.56 L11.92 13.92 L7.57 17.57 L5.13 21.13 A1.6 1.6 0 0 1 2.87 18.87 L6.43 16.43 L10.08 12.08 L13.44 7.44 L16.59 3.59 A2.7 2.7 0 0 1 20.41 7.41 Z" />
     </svg>
   );
@@ -217,7 +199,8 @@ function PlayTooltip({
       {/* scoreboard headline: win% flanks a prominent score */}
       <div className="grid grid-cols-[1fr_auto_1fr] items-center tnum text-[12px] font-semibold">
         <span className="text-left truncate">
-          <span className="text-[var(--color-fg)]">{awayTeam}</span> <span style={{ color: awayColor }}>{Math.round(awayWp)}%</span>
+          <span className="text-[var(--color-fg)]">{awayTeam}</span>{" "}
+          <span style={{ color: awayColor }}>{Math.round(awayWp)}%</span>
         </span>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center text-[18px] font-bold leading-none text-[var(--color-fg)]">
           <span className="text-right pr-1.5">{play ? play.awayScore : "–"}</span>
@@ -225,39 +208,24 @@ function PlayTooltip({
           <span className="text-left pl-1.5">{play ? play.homeScore : "–"}</span>
         </div>
         <span className="text-right truncate">
-          <span style={{ color: homeColor }}>{Math.round(homeWp)}%</span> <span className="text-[var(--color-fg)]">{homeTeam}</span>
+          <span style={{ color: homeColor }}>{Math.round(homeWp)}%</span>{" "}
+          <span className="text-[var(--color-fg)]">{homeTeam}</span>
         </span>
       </div>
 
       {!play ? (
-        <div className="mt-2.5 text-center text-[11px] text-[var(--color-muted)]">{loading ? "불러오는 중…" : "정보 없음"}</div>
+        <div className="mt-2.5 text-center text-[11px] text-[var(--color-muted)]">
+          {loading ? "불러오는 중…" : "정보 없음"}
+        </div>
       ) : (
         <>
           <div className="my-2.5 flex items-center gap-3 border-y border-[var(--color-line)] py-2.5 pl-2">
-            <InningMark
-              inn={play.inn}
-              isTop={play.isTop}
-            />
+            <InningMark inn={play.inn} isTop={play.isTop} />
             <BaseDiamond bases={play.bases} />
             <div className="flex flex-col">
-              <CountRow
-                label="B"
-                filled={Math.min(play.balls, 3)}
-                total={3}
-                color={BALL_GREEN}
-              />
-              <CountRow
-                label="S"
-                filled={Math.min(play.strikes, 2)}
-                total={2}
-                color={STRIKE_AMBER}
-              />
-              <CountRow
-                label="O"
-                filled={Math.min(play.outs, 2)}
-                total={2}
-                color={LIVE_RED}
-              />
+              <CountRow label="B" filled={Math.min(play.balls, 3)} total={3} color={BALL_GREEN} />
+              <CountRow label="S" filled={Math.min(play.strikes, 2)} total={2} color={STRIKE_AMBER} />
+              <CountRow label="O" filled={Math.min(play.outs, 2)} total={2} color={LIVE_RED} />
             </div>
             <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 text-[11px]">
               <span className="flex items-center gap-1.5 text-[var(--color-muted)]">
@@ -273,11 +241,7 @@ function PlayTooltip({
 
           {play.result && <div className="text-[12px] font-medium text-[var(--color-fg)]">{play.result}</div>}
           {play.scoring.map((s, i) => (
-            <div
-              key={i}
-              className="mt-0.5 text-[12px] font-bold"
-              style={{ color: STRIKE_AMBER }}
-            >
+            <div key={i} className="mt-0.5 text-[12px] font-bold" style={{ color: STRIKE_AMBER }}>
               {s}
             </div>
           ))}
@@ -300,7 +264,8 @@ function GameGraph({ c, onHoverChange }: { c: Card; onHoverChange?: (active: boo
   const maxIdx = Math.max(1, nTotal - 1);
   const sx = (i: number) => P.l + (i / maxIdx) * iw;
   const sy = (p: number) => P.t + (1 - p / 100) * ih;
-  const path = (s: number[]) => s.map((p, i) => `${i === 0 ? "M" : "L"}${sx(i).toFixed(1)},${sy(p).toFixed(1)}`).join(" ");
+  const path = (s: number[]) =>
+    s.map((p, i) => `${i === 0 ? "M" : "L"}${sx(i).toFixed(1)},${sy(p).toFixed(1)}`).join(" ");
 
   // Inning labels — only for innings that have actually been played. The first
   // point carries the opening inning's number (no separator line), matching the
@@ -354,7 +319,9 @@ function GameGraph({ c, onHoverChange }: { c: Card; onHoverChange?: (active: boo
   };
 
   const hoverPlay =
-    hover && plays && plays.length ? plays[plays.length === n ? hover.idx : Math.round((hover.idx / Math.max(1, n - 1)) * (plays.length - 1))] : null;
+    hover && plays && plays.length
+      ? plays[plays.length === n ? hover.idx : Math.round((hover.idx / Math.max(1, n - 1)) * (plays.length - 1))]
+      : null;
 
   return (
     <div className="relative">
@@ -381,35 +348,15 @@ function GameGraph({ c, onHoverChange }: { c: Card; onHoverChange?: (active: boo
                 strokeDasharray={getSymmetricDashArray(ih, 1, 3)}
               />
             )}
-            <text
-              x={sx(b.i)}
-              y={H - 3}
-              textAnchor="middle"
-              fontSize={8}
-              fill="var(--color-muted)"
-            >
+            <text x={sx(b.i)} y={H - 3} textAnchor="middle" fontSize={8} fill="var(--color-muted)">
               {b.inn}
             </text>
           </g>
         ))}
 
         {/* 0% / 100% bounds — faint, uncoloured */}
-        <line
-          x1={P.l}
-          x2={P.l + iw}
-          y1={sy(0)}
-          y2={sy(0)}
-          stroke="var(--color-line)"
-          strokeWidth={1}
-        />
-        <line
-          x1={P.l}
-          x2={P.l + iw}
-          y1={sy(100)}
-          y2={sy(100)}
-          stroke="var(--color-line)"
-          strokeWidth={1}
-        />
+        <line x1={P.l} x2={P.l + iw} y1={sy(0)} y2={sy(0)} stroke="var(--color-line)" strokeWidth={1} />
+        <line x1={P.l} x2={P.l + iw} y1={sy(100)} y2={sy(100)} stroke="var(--color-line)" strokeWidth={1} />
 
         {/* 50% toss-up baseline */}
         <line
@@ -550,20 +497,8 @@ export function LiveGameCard({
     >
       <div className="mb-2 flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1 flex flex-col gap-0.5">
-          <TeamLine
-            team={card.awayTeam}
-            score={card.awayScore}
-            wp={awayWp}
-            color={awayColor}
-            season={season}
-          />
-          <TeamLine
-            team={card.homeTeam}
-            score={card.homeScore}
-            wp={homeWp}
-            color={homeColor}
-            season={season}
-          />
+          <TeamLine team={card.awayTeam} score={card.awayScore} wp={awayWp} color={awayColor} season={season} />
+          <TeamLine team={card.homeTeam} score={card.homeScore} wp={homeWp} color={homeColor} season={season} />
         </div>
         <div className="flex min-w-[52px] flex-col items-end gap-1 shrink-0">
           <StatusPill c={card} />
@@ -576,13 +511,7 @@ export function LiveGameCard({
               className="inline-flex w-full items-center justify-center gap-0.5 rounded-lg border border-[var(--color-line)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-muted)] bg-[var(--color-panel)]/60 hover:text-[#03c75a] hover:border-[var(--color-line-strong)] transition-all cursor-pointer"
             >
               상세
-              <svg
-                className="h-2.5 w-2.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2.5"
-              >
+              <svg className="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"

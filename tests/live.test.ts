@@ -48,7 +48,9 @@ test("실시간 수집 시간은 경기 10분 전에 시작한다", () => {
 test("이닝 요청이 실패해도 저장된 기록을 지우지 않는다", async (t) => {
   mockRelay(t, (inning) => (inning === 2 ? null : [70, 75]));
   const id = "20270410OBLG02027a";
-  const { rows } = await fetchLiveGames(2027, "20270410", stored(id, [50, 55, 60], [1, 2, 2]), [game(id, { statusInfo: "3회초" })]);
+  const { rows } = await fetchLiveGames(2027, "20270410", stored(id, [50, 55, 60], [1, 2, 2]), [
+    game(id, { statusInfo: "3회초" }),
+  ]);
   const home = rows.find((r) => r.team === "LG")!;
   assert.deepEqual(home.series, [50, 55, 60, 70, 75]);
   assert.deepEqual(home.innings, [1, 2, 2, 3, 3]);
@@ -57,7 +59,9 @@ test("이닝 요청이 실패해도 저장된 기록을 지우지 않는다", as
 test("수집이 멈췄던 동안의 이닝도 다시 가져온다", async (t) => {
   const requested = mockRelay(t, (inning) => [50 + inning]);
   const id = "20270410OBLG02027b";
-  const { rows } = await fetchLiveGames(2027, "20270410", stored(id, [50, 52], [1, 2]), [game(id, { statusInfo: "6회말" })]);
+  const { rows } = await fetchLiveGames(2027, "20270410", stored(id, [50, 52], [1, 2]), [
+    game(id, { statusInfo: "6회말" }),
+  ]);
   assert.deepEqual(requested, [2, 3, 4, 5, 6]);
   assert.deepEqual(rows.find((r) => r.team === "LG")!.innings, [1, 2, 3, 4, 5, 6]);
 });

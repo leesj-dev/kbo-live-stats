@@ -22,9 +22,15 @@ test("종료 승리확률로 승, 패, 무를 구분한다", () => {
 test("더블헤더는 순서대로 이어 하루 한 칸으로 합친다", () => {
   const { byGame, byDate, maxGames } = buildWinProbPayload(2027, [row("2", 0), row("1", 100)]);
   assert.equal(maxGames, 2);
-  assert.deepEqual(byGame.LG.map((g) => g.wpClose), [100, 0]);
+  assert.deepEqual(
+    byGame.LG.map((g) => g.wpClose),
+    [100, 0],
+  );
   const day = byDate.LG[0]!;
-  assert.deepEqual(day.subGames?.map((g) => g.game), [1, 2]);
+  assert.deepEqual(
+    day.subGames?.map((g) => g.game),
+    [1, 2],
+  );
   // 1차전에서 +50, 2차전에서 -50이므로 제자리로 돌아온다.
   assert.deepEqual([day.wpOpen, day.wpHigh, day.wpLow, day.wpClose], [50, 110, 30, 50]);
   assert.ok(!day.live);

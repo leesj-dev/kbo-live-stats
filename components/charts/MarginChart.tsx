@@ -55,10 +55,7 @@ export function MarginChart({
 
   const [rMin, rMax] = xRange;
 
-  const visibleTeams = useMemo(
-    () => payload.teams.filter((t) => !hidden.has(t)),
-    [payload.teams, hidden],
-  );
+  const visibleTeams = useMemo(() => payload.teams.filter((t) => !hidden.has(t)), [payload.teams, hidden]);
 
   // Quantize rMax so yDomain only recalculates at integer boundaries.
   const rMaxCeil = Math.ceil(rMax);
@@ -131,7 +128,8 @@ export function MarginChart({
     [xAxis, rMin, rMax, payload.dates, narrow],
   );
 
-  const linePath = (pts: Pt[]) => pts.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.x).toFixed(1)} ${sy(p.y).toFixed(1)}`).join(" ");
+  const linePath = (pts: Pt[]) =>
+    pts.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.x).toFixed(1)} ${sy(p.y).toFixed(1)}`).join(" ");
 
   const { svgRef, hover, onMove, onLeave } = useChartHover<Pt>({
     series,
@@ -142,10 +140,10 @@ export function MarginChart({
     resetKey: `${xAxis}:${yAxis}`,
   });
 
-  const { ref: tooltipRef, style: tooltipStyle } = useTooltipPosition(
-    hover ? { vx: hover.px, vy: hover.py } : null,
-    { W, H },
-  );
+  const { ref: tooltipRef, style: tooltipStyle } = useTooltipPosition(hover ? { vx: hover.px, vy: hover.py } : null, {
+    W,
+    H,
+  });
 
   return (
     <div className="relative w-full">
@@ -159,14 +157,7 @@ export function MarginChart({
         role="img"
         aria-label={`${payload.season} KBO ${yAxis === "margin" ? "승패마진" : "승률"} ${xAxis === "game" ? "경기별" : "날짜별"} 추이`}
       >
-        <ChartAxes
-          geo={geo}
-          sx={sx}
-          sy={sy}
-          yTicks={yTicks}
-          xTicks={xTicks}
-          yAxis={yAxis}
-        />
+        <ChartAxes geo={geo} sx={sx} sy={sy} yTicks={yTicks} xTicks={xTicks} yAxis={yAxis} />
 
         {series.map((s, i) => {
           const color = TEAM_COLORS[s.team];
@@ -174,16 +165,12 @@ export function MarginChart({
           const dim = highlight != null && !isHi;
           const last = s.pts[s.pts.length - 1];
           return (
-            <g
-              key={s.team}
-              style={{ opacity: dim ? 0.18 : 1 }}
-              className="transition-opacity duration-150"
-            >
+            <g key={s.team} style={{ opacity: dim ? 0.18 : 1 }} className="transition-opacity duration-150">
               <path
                 d={linePath(s.pts)}
                 fill="none"
                 stroke={color}
-                strokeWidth={isHi ? (narrow ? 2.4 : 3) : (narrow ? 1.4 : 1.9)}
+                strokeWidth={isHi ? (narrow ? 2.4 : 3) : narrow ? 1.4 : 1.9}
                 strokeLinejoin="round"
                 strokeLinecap="round"
                 pathLength={animate ? 1 : undefined}
@@ -215,14 +202,7 @@ export function MarginChart({
         })}
 
         {hover && (
-          <HoverMarker
-            px={hover.px}
-            py={hover.py}
-            color={TEAM_COLORS[hover.team]}
-            geo={geo}
-            r={5.5}
-            strokeWidth={2}
-          />
+          <HoverMarker px={hover.px} py={hover.py} color={TEAM_COLORS[hover.team]} geo={geo} r={5.5} strokeWidth={2} />
         )}
       </svg>
 
@@ -237,7 +217,9 @@ export function MarginChart({
               className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
               style={{ background: TEAM_COLORS[hover.team] }}
             />
-            <span className="text-[13px] font-semibold text-[var(--color-fg)]">{getTeamFullName(hover.team, payload.season)}</span>
+            <span className="text-[13px] font-semibold text-[var(--color-fg)]">
+              {getTeamFullName(hover.team, payload.season)}
+            </span>
           </div>
           <span className="mt-1.5 text-xl font-semibold leading-none text-[var(--color-fg)]">
             {yAxis === "margin" ? fmtSigned(hover.pt.y) : fmtRate(hover.pt.y)}

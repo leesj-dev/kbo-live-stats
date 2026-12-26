@@ -23,9 +23,16 @@ async function inningSeries(gameId: string) {
     if (!r.ok) continue;
     const j: any = await r.json();
     const relays: any[] = j?.result?.textRelayData?.textRelays ?? [];
-    if (!relays.length) { if (n >= 9) break; else continue; }
+    if (!relays.length) {
+      if (n >= 9) break;
+      else continue;
+    }
     const pts = relays
-      .filter((x) => x?.metricOption && Math.abs((x.metricOption.homeTeamWinRate ?? 0) + (x.metricOption.awayTeamWinRate ?? 0) - 100) < 0.5)
+      .filter(
+        (x) =>
+          x?.metricOption &&
+          Math.abs((x.metricOption.homeTeamWinRate ?? 0) + (x.metricOption.awayTeamWinRate ?? 0) - 100) < 0.5,
+      )
       .map((x) => ({ no: x.no, home: x.metricOption.homeTeamWinRate }))
       .sort((a, b) => a.no - b.no);
     if (pts.length) perInning.push({ inn: n, homes: pts.map((p) => p.home) });
@@ -35,7 +42,10 @@ async function inningSeries(gameId: string) {
 
 async function main() {
   const gameId = process.argv[2];
-  if (!gameId) { console.error("Pass a gameId, e.g. 20250405HHSS02025"); process.exit(1); }
+  if (!gameId) {
+    console.error("Pass a gameId, e.g. 20250405HHSS02025");
+    process.exit(1);
+  }
 
   // game meta (teams, winner) from the schedule
   const ymd = gameId.slice(0, 8);
@@ -55,14 +65,25 @@ async function main() {
   }
 
   const wp = await fetchGameWinProb(gameId);
-  if (!wp) { console.log("\nfetchGameWinProb returned null"); return; }
-  const h = wp.home, a = wp.away;
+  if (!wp) {
+    console.log("\nfetchGameWinProb returned null");
+    return;
+  }
+  const h = wp.home,
+    a = wp.away;
   const fmt = (n: number) => Number(n.toFixed(1));
   console.log(`\n총 ${h.length} 포인트`);
   console.log(`\n[${homeName} (홈)]  OHLC %`);
-  console.log(`  open(첫타석)=${fmt(h[0])}  high(최고)=${fmt(Math.max(...h))}  low(최저)=${fmt(Math.min(...h))}  close(결과)=${fmt(h.at(-1)!)}`);
+  console.log(
+    `  open(첫타석)=${fmt(h[0])}  high(최고)=${fmt(Math.max(...h))}  low(최저)=${fmt(Math.min(...h))}  close(결과)=${fmt(h.at(-1)!)}`,
+  );
   console.log(`[${awayName} (원정)]  OHLC %`);
-  console.log(`  open(첫타석)=${fmt(a[0])}  high(최고)=${fmt(Math.max(...a))}  low(최저)=${fmt(Math.min(...a))}  close(결과)=${fmt(a.at(-1)!)}`);
+  console.log(
+    `  open(첫타석)=${fmt(a[0])}  high(최고)=${fmt(Math.max(...a))}  low(최저)=${fmt(Math.min(...a))}  close(결과)=${fmt(a.at(-1)!)}`,
+  );
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

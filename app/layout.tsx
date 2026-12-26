@@ -31,10 +31,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="ko"
-      className={plexMono.variable}
-    >
+    <html lang="ko" className={plexMono.variable}>
       <body className="min-h-dvh antialiased">
         {children}
         <Analytics />

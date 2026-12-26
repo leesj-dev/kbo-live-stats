@@ -58,7 +58,12 @@ async function catchUp() {
   const season = Number(to.slice(0, 4));
   const dash = (ymd: string) => `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6, 8)}`;
   const finished = (await listGames(from, to)).filter(
-    (g) => isTrackedKboGame(g.roundCode) && !g.cancel && g.statusCode === "RESULT" && g.gameDate >= dash(from) && g.gameDate <= dash(to),
+    (g) =>
+      isTrackedKboGame(g.roundCode) &&
+      !g.cancel &&
+      g.statusCode === "RESULT" &&
+      g.gameDate >= dash(from) &&
+      g.gameDate <= dash(to),
   );
   if (!finished.length) return log("catch-up: no finished games in the last week");
 

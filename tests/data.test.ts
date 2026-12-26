@@ -38,7 +38,13 @@ test("경기 카드는 홈팀과 원정팀을 gameId로 구분한다", async () 
   dbRows = [row("두산"), row("LG")];
   const [card] = await data.getDateGames("20270410");
   assert.deepEqual([card.awayTeam, card.homeTeam, card.awayScore, card.homeScore], ["두산", "LG", 1, 2]);
-  assert.deepEqual([card.homeSeries, card.awaySeries], [[50, 70], [50, 30]]);
+  assert.deepEqual(
+    [card.homeSeries, card.awaySeries],
+    [
+      [50, 70],
+      [50, 30],
+    ],
+  );
   assert.equal(card.startTime, "2027-04-10 17:00");
 });
 
@@ -64,5 +70,8 @@ test("시즌 상세 차트에서 예정, 취소, 시범경기, 포스트시즌�
     row("LG", { gameId: "20270310OBLG02027", gameDate: "2027-03-10", status: "final" }),
     row("LG", { gameId: "77771020OBLG02027", gameDate: "2027-10-20", status: "final" }),
   ];
-  assert.deepEqual((await data.getWinProbRows(2027)).map((r) => r.gameDate), ["2027-04-10"]);
+  assert.deepEqual(
+    (await data.getWinProbRows(2027)).map((r) => r.gameDate),
+    ["2027-04-10"],
+  );
 });

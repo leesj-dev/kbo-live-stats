@@ -44,12 +44,21 @@ test("더블헤더는 경기별로 두 점, 날짜별로 마지막 상태 한 �
     row("LG", "2027-04-10", "l", "1"),
     row("두산", "2027-04-11", "w"),
   ]);
-  assert.deepEqual(payload.byGame.LG.map((p) => p.margin), [-1, 0]);
+  assert.deepEqual(
+    payload.byGame.LG.map((p) => p.margin),
+    [-1, 0],
+  );
   assert.deepEqual(payload.dates, ["2027-04-10", "2027-04-11"]);
   assert.equal(payload.maxGames, 2);
   // 경기가 없는 날은 직전 값을 잇고, 첫 경기 전은 비워 둔다.
-  assert.deepEqual(payload.byDate.LG.map((p) => p.margin), [0, 0]);
-  assert.deepEqual(payload.byDate["두산"].map((p) => p.margin), [null, 1]);
+  assert.deepEqual(
+    payload.byDate.LG.map((p) => p.margin),
+    [0, 0],
+  );
+  assert.deepEqual(
+    payload.byDate["두산"].map((p) => p.margin),
+    [null, 1],
+  );
 });
 
 test("개막 전에는 빈 결과를 만든다", () => {

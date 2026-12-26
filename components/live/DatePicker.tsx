@@ -49,7 +49,9 @@ export function DatePicker({
 
   const enabled = new Set(dates);
   const minKey = dates.length ? Number(dates[0].slice(0, 4)) * 12 + (Number(dates[0].slice(5, 7)) - 1) : -Infinity;
-  const maxKey = dates.length ? Number(dates[dates.length - 1].slice(0, 4)) * 12 + (Number(dates[dates.length - 1].slice(5, 7)) - 1) : Infinity;
+  const maxKey = dates.length
+    ? Number(dates[dates.length - 1].slice(0, 4)) * 12 + (Number(dates[dates.length - 1].slice(5, 7)) - 1)
+    : Infinity;
   const curKey = view.y * 12 + view.m;
 
   const shiftMonth = (delta: number) => {
@@ -77,10 +79,7 @@ export function DatePicker({
   const todayDash = ymdToDash(todayYmd);
 
   return (
-    <div
-      ref={ref}
-      className="relative flex min-w-[160px] flex-col items-center"
-    >
+    <div ref={ref} className="relative flex min-w-[160px] flex-col items-center">
       <button
         onClick={() => setOpen((o) => !o)}
         className="cursor-pointer rounded-xl px-2.5 py-1 text-[17px] font-bold text-[var(--color-fg)] transition-colors hover:bg-[var(--color-panel-2)]/60"
@@ -91,25 +90,14 @@ export function DatePicker({
       {open && (
         <div className="absolute left-1/2 top-[calc(100%+8px)] z-50 -translate-x-1/2 rounded-2xl border border-[var(--color-line-strong)] bg-[var(--color-panel-2)] p-3 shadow-xl">
           <div className="mb-2 flex items-center justify-between">
-            <MonthArrow
-              dir="prev"
-              disabled={curKey <= minKey}
-              onClick={() => shiftMonth(-1)}
-            />
+            <MonthArrow dir="prev" disabled={curKey <= minKey} onClick={() => shiftMonth(-1)} />
             <span className="tnum text-[13px] font-semibold text-[var(--color-fg)]">
               {view.y}년 {view.m + 1}월
             </span>
-            <MonthArrow
-              dir="next"
-              disabled={curKey >= maxKey}
-              onClick={() => shiftMonth(1)}
-            />
+            <MonthArrow dir="next" disabled={curKey >= maxKey} onClick={() => shiftMonth(1)} />
           </div>
 
-          <div
-            className="grid gap-0.5"
-            style={{ gridTemplateColumns: "repeat(7, 2.25rem)" }}
-          >
+          <div className="grid gap-0.5" style={{ gridTemplateColumns: "repeat(7, 2.25rem)" }}>
             {WEEK.map((w, i) => (
               <div
                 key={w}
@@ -120,13 +108,7 @@ export function DatePicker({
               </div>
             ))}
             {cells.map((c, i) => {
-              if (!c)
-                return (
-                  <div
-                    key={i}
-                    className="h-9 w-9"
-                  />
-                );
+              if (!c) return <div key={i} className="h-9 w-9" />;
               const isEnabled = enabled.has(c.dash);
               const isSelected = c.dash === valueDash;
               const isToday = c.dash === todayDash;

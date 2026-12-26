@@ -49,10 +49,7 @@ export function SeasonDropdown({
   }, [open, seasons, router, seasonHref]);
 
   return (
-    <div
-      ref={ref}
-      className="relative"
-    >
+    <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
@@ -105,12 +102,7 @@ export function SeasonDropdown({
                 >
                   {s}
                   {active && (
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 12 12"
-                      fill="none"
-                    >
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                       <path
                         d="M2.5 6.5L5 9l4.5-5"
                         stroke="currentColor"

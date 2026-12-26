@@ -49,11 +49,14 @@ export function LiveBoard({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const getZoom = useCallback((srcWidth: number) => {
-    const width = windowWidth ?? (typeof window !== "undefined" ? window.innerWidth : 1200);
-    const maxWidth = Math.min(width - 32, 600);
-    return Math.max(1.0, Math.min(1.5, maxWidth / srcWidth));
-  }, [windowWidth]);
+  const getZoom = useCallback(
+    (srcWidth: number) => {
+      const width = windowWidth ?? (typeof window !== "undefined" ? window.innerWidth : 1200);
+      const maxWidth = Math.min(width - 32, 600);
+      return Math.max(1.0, Math.min(1.5, maxWidth / srcWidth));
+    },
+    [windowWidth],
+  );
 
   const zoom = sourceRect ? getZoom(sourceRect.width) : 1.5;
 
@@ -166,7 +169,9 @@ export function LiveBoard({
     } else {
       document.body.style.overflow = "";
     }
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [selectedGameId]);
 
   // Live polling
@@ -220,23 +225,9 @@ export function LiveBoard({
   return (
     <div>
       <div className="mb-6 flex items-center justify-center gap-3">
-        <NavButton
-          dir="prev"
-          onClick={() => go(prevYmd)}
-          disabled={!prevYmd}
-        />
-        <DatePicker
-          value={ymd}
-          label={dateLabel(ymd)}
-          dates={dates}
-          onSelect={go}
-          todayYmd={todayYmd}
-        />
-        <NavButton
-          dir="next"
-          onClick={() => go(nextYmd)}
-          disabled={!nextYmd}
-        />
+        <NavButton dir="prev" onClick={() => go(prevYmd)} disabled={!prevYmd} />
+        <DatePicker value={ymd} label={dateLabel(ymd)} dates={dates} onSelect={go} todayYmd={todayYmd} />
+        <NavButton dir="next" onClick={() => go(nextYmd)} disabled={!nextYmd} />
       </div>
 
       {games.length > 0 ? (
@@ -245,19 +236,15 @@ export function LiveBoard({
           aria-busy={gamesYmd !== ymd}
         >
           {games.map((g) => (
-            <div
-              key={g.gameId}
-              style={selectedGameId === g.gameId ? { visibility: "hidden" as const } : undefined}
-            >
-              <LiveGameCard
-                card={g}
-                onClick={(e) => handleCardClick(e, g.gameId)}
-              />
+            <div key={g.gameId} style={selectedGameId === g.gameId ? { visibility: "hidden" as const } : undefined}>
+              <LiveGameCard card={g} onClick={(e) => handleCardClick(e, g.gameId)} />
             </div>
           ))}
         </div>
       ) : (
-        <div className="flex h-[200px] items-center justify-center text-[var(--color-muted)]">이 날은 경기가 없습니다.</div>
+        <div className="flex h-[200px] items-center justify-center text-[var(--color-muted)]">
+          이 날은 경기가 없습니다.
+        </div>
       )}
 
       {selectedGame && (
@@ -274,10 +261,7 @@ export function LiveBoard({
               className="pointer-events-auto will-change-transform"
               style={{ width: sourceRect?.width }}
             >
-              <LiveGameCard
-                card={selectedGame}
-                isExpanded={true}
-              />
+              <LiveGameCard card={selectedGame} isExpanded={true} />
             </div>
           </div>
         </>

@@ -36,7 +36,11 @@ export async function collectLive(
  * request time. `memory` carries each live game's plays between ticks and
  * `done` the finished games already stored; both belong to the caller.
  */
-export async function collectPlays(games: ScheduleGame[], memory: Map<string, PlayDetail[]>, done: Set<string>): Promise<void> {
+export async function collectPlays(
+  games: ScheduleGame[],
+  memory: Map<string, PlayDetail[]>,
+  done: Set<string>,
+): Promise<void> {
   for (const g of games) {
     if (g.cancel || done.has(g.gameId)) continue;
     if (g.statusCode === "RESULT") {

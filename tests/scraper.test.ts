@@ -22,8 +22,12 @@ const mock = (t: TestContext, games: ScheduleGame[]) => {
   t.mock.method(console, "log", () => {});
   mockRelay(t, (inning) => (inning <= 9 ? [50, 60] : []), games);
 };
-const results = async () => (await fetchGames(2027, "20270410", "20270410")).map((r) => `${r.team} ${r.result} ${r.teamScore}:${r.opponentScore}`);
-const closes = async () => (await fetchWinProbabilities(2027, "20270410", "20270410")).map((r) => `${r.team} ${r.wpClose}`);
+const results = async () =>
+  (await fetchGames(2027, "20270410", "20270410")).map(
+    (r) => `${r.team} ${r.result} ${r.teamScore}:${r.opponentScore}`,
+  );
+const closes = async () =>
+  (await fetchWinProbabilities(2027, "20270410", "20270410")).map((r) => `${r.team} ${r.wpClose}`);
 
 test("경기 결과를 두 팀의 관점으로 나눈다", async (t) => {
   mock(t, [game({})]);

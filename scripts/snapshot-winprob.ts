@@ -80,7 +80,9 @@ async function readJson<T>(name: string): Promise<T[] | null> {
 
 // Build a synthetic season of results so both charts have data offline.
 function synthResults(season: number): ResultRow[] {
-  const start = new Date(`${REGULAR_SEASON_START_DATES[season].replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3")}T00:00:00Z`);
+  const start = new Date(
+    `${REGULAR_SEASON_START_DATES[season].replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3")}T00:00:00Z`,
+  );
   const rows: ResultRow[] = [];
   const GAMES = 60;
   TEAM_NAMES.forEach((team) => {

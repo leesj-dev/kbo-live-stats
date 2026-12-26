@@ -9,14 +9,7 @@ export const dynamic = "force-dynamic";
 
 async function LiveBoardContainer({ date }: { date: string }) {
   const { ymd, games, navDates, today } = await getLiveBoardData(date);
-  return (
-    <LiveBoard
-      initialYmd={ymd}
-      initialGames={games}
-      dates={navDates}
-      todayYmd={today}
-    />
-  );
+  return <LiveBoard initialYmd={ymd} initialGames={games} dates={navDates} todayYmd={today} />;
 }
 
 function LiveBoardSkeleton() {
@@ -95,9 +88,6 @@ function LiveBoardSkeleton() {
     </div>
   );
 }
-
-
-
 
 export default async function LiveDatePage({ params }: { params: Promise<{ date: string }> }) {
   const { date } = await params;

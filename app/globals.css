@@ -37,7 +37,8 @@ body::before {
   z-index: -2;
   background:
     radial-gradient(120% 80% at 50% -10%, rgba(244, 194, 13, 0.05), transparent 60%),
-    radial-gradient(100% 100% at 50% 120%, rgba(255, 255, 255, 0.02), transparent 55%), linear-gradient(180deg, #18181b, #09090b 60%);
+    radial-gradient(100% 100% at 50% 120%, rgba(255, 255, 255, 0.02), transparent 55%),
+    linear-gradient(180deg, #18181b, #09090b 60%);
 }
 
 body::after {
@@ -145,4 +146,3 @@ body::after {
 .animate-modal-zoom-in {
   animation: modalZoomIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
-

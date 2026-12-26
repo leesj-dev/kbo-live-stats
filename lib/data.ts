@@ -356,7 +356,9 @@ export async function getDateGames(ymd: string): Promise<LiveGameCard[]> {
 
     const statusVal = homeRow?.status ?? awayRow?.status ?? "scheduled";
     const status = (
-      statusVal === "live" || statusVal === "final" || statusVal === "scheduled" || statusVal === "cancel" ? statusVal : "scheduled"
+      statusVal === "live" || statusVal === "final" || statusVal === "scheduled" || statusVal === "cancel"
+        ? statusVal
+        : "scheduled"
     ) as LiveGameCard["status"];
 
     cards.push({
@@ -383,7 +385,10 @@ export async function getDateGames(ymd: string): Promise<LiveGameCard[]> {
 // navigable date axis for the LIVE page. Excludes days with no games.
 export async function getGameDates(): Promise<string[]> {
   if (!hasDb()) return [];
-  const rows = await getDb().selectDistinct({ gameDate: teamGameWinProb.gameDate }).from(teamGameWinProb).orderBy(teamGameWinProb.gameDate);
+  const rows = await getDb()
+    .selectDistinct({ gameDate: teamGameWinProb.gameDate })
+    .from(teamGameWinProb)
+    .orderBy(teamGameWinProb.gameDate);
   return rows.map((r) => r.gameDate);
 }
 
@@ -399,7 +404,10 @@ export async function getLiveBoardData(requestedYmd?: string): Promise<{
   const today = kstYmd();
 
   // Run dates fetch and today's games fetch in parallel to minimize network RTT overhead
-  const [dates, todayGames] = await Promise.all([getCachedGameDates(), requestedYmd && requestedYmd !== today ? Promise.resolve([]) : getDateGames(today)]);
+  const [dates, todayGames] = await Promise.all([
+    getCachedGameDates(),
+    requestedYmd && requestedYmd !== today ? Promise.resolve([]) : getDateGames(today),
+  ]);
 
   const start = REGULAR_SEASON_START_DATES[Number(today.slice(0, 4))];
   const navSet = new Set(dates);

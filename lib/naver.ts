@@ -140,8 +140,7 @@ export function isTrackedKboGame(roundCode?: string): boolean {
 
 type RawGame = Partial<ScheduleGame>;
 
-const lastDayOfMonth = (year: number, month: number) =>
-  new Date(year, month, 0).getDate(); // month is 1-based here
+const lastDayOfMonth = (year: number, month: number) => new Date(year, month, 0).getDate(); // month is 1-based here
 
 // Enumerate the (year, month) pairs spanned by [fromYmd, toYmd] (YYYYMMDD).
 export function monthsBetween(fromYmd: string, toYmd: string): [number, number][] {
@@ -166,10 +165,7 @@ export function monthsBetween(fromYmd: string, toYmd: string): [number, number][
 // Fetch the raw KBO schedule for [fromYmd, toYmd] (inclusive, YYYYMMDD).
 // When fromYmd === toYmd (e.g. live cron checks today), it fetches just that single
 // day directly in ~30-100ms. For multi-day ranges, it fetches one calendar month per request.
-export async function listGames(
-  fromYmd: string,
-  toYmd: string,
-): Promise<ScheduleGame[]> {
+export async function listGames(fromYmd: string, toYmd: string): Promise<ScheduleGame[]> {
   const out: ScheduleGame[] = [];
   const seen = new Set<string>();
 
@@ -181,9 +177,7 @@ export async function listGames(
     for (const [year, month] of monthsBetween(fromYmd, toYmd)) {
       dateRanges.push({
         from: `${year}-${String(month).padStart(2, "0")}-01`,
-        to: `${year}-${String(month).padStart(2, "0")}-${String(
-          lastDayOfMonth(year, month),
-        ).padStart(2, "0")}`,
+        to: `${year}-${String(month).padStart(2, "0")}-${String(lastDayOfMonth(year, month)).padStart(2, "0")}`,
       });
     }
   }

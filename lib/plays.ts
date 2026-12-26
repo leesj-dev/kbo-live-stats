@@ -83,7 +83,9 @@ function extractPlays(tr: unknown, names: Map<string, string>, out: Map<number, 
     if (typeof home !== "number" || typeof away !== "number") continue;
     if (Math.abs(home + away - 100) > 0.5) continue; // skip 0/0 placeholders
 
-    const opts: Opt[] = Array.isArray((r as { textOptions?: unknown }).textOptions) ? (r as { textOptions: Opt[] }).textOptions : [];
+    const opts: Opt[] = Array.isArray((r as { textOptions?: unknown }).textOptions)
+      ? (r as { textOptions: Opt[] }).textOptions
+      : [];
     const withState = opts.filter((o) => o.currentGameState);
     const first = withState[0]?.currentGameState ?? {};
     const last = withState[withState.length - 1]?.currentGameState ?? first;
@@ -102,7 +104,9 @@ function extractPlays(tr: unknown, names: Map<string, string>, out: Map<number, 
     }
 
     const resultOpt = [...opts].reverse().find((o) => o.type === 13 || o.type === 23);
-    const scoring = opts.filter((o) => typeof o.text === "string" && o.text.includes("홈인")).map((o) => scoringLabel(o.text as string));
+    const scoring = opts
+      .filter((o) => typeof o.text === "string" && o.text.includes("홈인"))
+      .map((o) => scoringLabel(o.text as string));
 
     const no = (r as { no: number }).no;
     out.set(no, {
@@ -110,7 +114,9 @@ function extractPlays(tr: unknown, names: Map<string, string>, out: Map<number, 
       inn: (r as { inn: number }).inn,
       isTop: String((r as { homeOrAway?: string }).homeOrAway) !== "1",
       // Names by pcode (robust for pinch hitters etc.); title is the fallback.
-      batter: (first.batter != null ? names.get(String(first.batter)) : null) ?? batterFromTitle((r as { title?: string }).title),
+      batter:
+        (first.batter != null ? names.get(String(first.batter)) : null) ??
+        batterFromTitle((r as { title?: string }).title),
       pitcher: first.pitcher != null ? (names.get(String(first.pitcher)) ?? null) : null,
       balls: num(snap.ball),
       strikes: num(snap.strike),

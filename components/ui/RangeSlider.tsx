@@ -47,42 +47,39 @@ export function RangeSlider({
     [min, span],
   );
 
-  const onThumbDown =
-    (thumb: 0 | 1) => (e: React.PointerEvent<HTMLDivElement>) => {
-      if (disabled) return;
-      e.preventDefault();
-      e.currentTarget.setPointerCapture(e.pointerId);
-      activeThumb.current = thumb;
-    };
+  const onThumbDown = (thumb: 0 | 1) => (e: React.PointerEvent<HTMLDivElement>) => {
+    if (disabled) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    activeThumb.current = thumb;
+  };
 
-  const onThumbMove =
-    (thumb: 0 | 1) => (e: React.PointerEvent<HTMLDivElement>) => {
-      if (activeThumb.current !== thumb) return;
-      onChange(clampThumb(thumb, valueFromClientX(e.clientX)));
-    };
+  const onThumbMove = (thumb: 0 | 1) => (e: React.PointerEvent<HTMLDivElement>) => {
+    if (activeThumb.current !== thumb) return;
+    onChange(clampThumb(thumb, valueFromClientX(e.clientX)));
+  };
 
   const onThumbUp = (e: React.PointerEvent<HTMLDivElement>) => {
     activeThumb.current = null;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
   };
 
-  const onThumbKey =
-    (thumb: 0 | 1) => (e: React.KeyboardEvent<HTMLDivElement>) => {
-      const step =
-        e.key === "ArrowLeft" || e.key === "ArrowDown"
-          ? -1
-          : e.key === "ArrowRight" || e.key === "ArrowUp"
-            ? 1
-            : e.key === "Home"
-              ? -span
-              : e.key === "End"
-                ? span
-                : 0;
-      if (step === 0) return;
-      e.preventDefault();
-      const cur = thumb === 0 ? lo : hi;
-      onChange(clampThumb(thumb, cur + step));
-    };
+  const onThumbKey = (thumb: 0 | 1) => (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const step =
+      e.key === "ArrowLeft" || e.key === "ArrowDown"
+        ? -1
+        : e.key === "ArrowRight" || e.key === "ArrowUp"
+          ? 1
+          : e.key === "Home"
+            ? -span
+            : e.key === "End"
+              ? span
+              : 0;
+    if (step === 0) return;
+    e.preventDefault();
+    const cur = thumb === 0 ? lo : hi;
+    onChange(clampThumb(thumb, cur + step));
+  };
 
   const thumbProps = (thumb: 0 | 1, v: number) => ({
     role: "slider" as const,
@@ -109,10 +106,7 @@ export function RangeSlider({
   return (
     <div className="select-none pt-7">
       <div className="relative flex h-4 items-center">
-        <div
-          ref={trackRef}
-          className="relative h-1 w-full rounded-full bg-[var(--color-line)]"
-        >
+        <div ref={trackRef} className="relative h-1 w-full rounded-full bg-[var(--color-line)]">
           <div
             className="absolute top-0 h-1 rounded-full bg-[var(--color-amber)]/70"
             style={{ left: `${pct(lo)}%`, width: `${pct(hi) - pct(lo)}%` }}

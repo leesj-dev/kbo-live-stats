@@ -2,8 +2,7 @@
 // All crawl-range math is done on YYYYMMDD strings in KST.
 
 // "20250322" -> "2025-03-22"
-export const dashed = (yyyymmdd: string) =>
-  `${yyyymmdd.slice(0, 4)}-${yyyymmdd.slice(4, 6)}-${yyyymmdd.slice(6, 8)}`;
+export const dashed = (yyyymmdd: string) => `${yyyymmdd.slice(0, 4)}-${yyyymmdd.slice(4, 6)}-${yyyymmdd.slice(6, 8)}`;
 
 // Whether the text is a real calendar date in YYYYMMDD form.
 export function isValidYmd(ymd: string): boolean {

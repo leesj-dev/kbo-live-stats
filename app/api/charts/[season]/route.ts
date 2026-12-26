@@ -4,10 +4,7 @@ import { isValidSeason } from "@/lib/seasons";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(
-  _req: Request,
-  { params }: { params: Promise<{ season: string }> }
-) {
+export async function GET(_req: Request, { params }: { params: Promise<{ season: string }> }) {
   const { season: seasonStr } = await params;
   const season = Number(seasonStr);
 
@@ -27,9 +24,6 @@ export async function GET(
     });
   } catch (err) {
     console.error(`Failed to generate win-probability payload for season ${season}:`, err);
-    return NextResponse.json(
-      { error: "Failed to fetch season win probability data" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to fetch season win probability data" }, { status: 500 });
   }
 }

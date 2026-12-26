@@ -76,22 +76,12 @@ export function SiteNav({ active }: { active: TabKey }) {
         href={`/${currentSeason()}`}
         className="flex shrink-0 items-center gap-1.5 whitespace-nowrap pb-3 text-2xl font-extrabold leading-none text-[var(--color-fg)] sm:gap-2.5 sm:text-3xl"
       >
-        <Image
-          src={icon}
-          alt=""
-          width={30}
-          height={30}
-          unoptimized
-          className="h-6 w-6 sm:h-[30px] sm:w-[30px]"
-        />
+        <Image src={icon} alt="" width={30} height={30} unoptimized className="h-6 w-6 sm:h-[30px] sm:w-[30px]" />
         <span>
           KBO <span className="text-[var(--color-muted)]">144</span>
         </span>
       </Link>
-      <nav
-        ref={navRef}
-        className="relative -mb-px flex items-end gap-0.5"
-      >
+      <nav ref={navRef} className="relative -mb-px flex items-end gap-0.5">
         {TABS.map((t) => {
           const on = t.key === active;
           return (

@@ -26,8 +26,7 @@ export function ChartAxes({
     <>
       {yTicks.map((t) => {
         const y = sy(t);
-        const isBaseline =
-          (yAxis === "margin" && t === 0) || (yAxis === "winRate" && Math.abs(t - 0.5) < 1e-9);
+        const isBaseline = (yAxis === "margin" && t === 0) || (yAxis === "winRate" && Math.abs(t - 0.5) < 1e-9);
         return (
           <g key={`y${t}`}>
             <line
@@ -94,16 +93,8 @@ export function SeriesEndLabel({
   delay: number;
 }) {
   return (
-    <g
-      className={animate ? "animate-rise" : undefined}
-      style={animate ? { animationDelay: `${delay}s` } : undefined}
-    >
-      <circle
-        cx={x}
-        cy={y}
-        r={highlighted ? 4 : 3}
-        fill={color}
-      />
+    <g className={animate ? "animate-rise" : undefined} style={animate ? { animationDelay: `${delay}s` } : undefined}>
+      <circle cx={x} cy={y} r={highlighted ? 4 : 3} fill={color} />
       <text
         x={x + 7}
         y={y}
@@ -145,14 +136,7 @@ export function HoverMarker({
         stroke="var(--color-line-strong)"
         strokeWidth={1}
       />
-      <circle
-        cx={px}
-        cy={py}
-        r={r}
-        fill={color}
-        stroke="var(--color-ink)"
-        strokeWidth={strokeWidth}
-      />
+      <circle cx={px} cy={py} r={r} fill={color} stroke="var(--color-ink)" strokeWidth={strokeWidth} />
     </>
   );
 }

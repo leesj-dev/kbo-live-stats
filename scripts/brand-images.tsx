@@ -21,7 +21,8 @@ import { buildChartPayload, type ChartPayload } from "../lib/stats";
 import { TEAM_COLORS } from "../lib/teams";
 
 const app = (name: string) => path.join(process.cwd(), "app", name);
-const font = (weight: string) => readFile(path.join(process.cwd(), `node_modules/pretendard/dist/public/static/Pretendard-${weight}.otf`));
+const font = (weight: string) =>
+  readFile(path.join(process.cwd(), `node_modules/pretendard/dist/public/static/Pretendard-${weight}.otf`));
 const dataUri = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 
 const W = 1200;
@@ -65,24 +66,38 @@ function chartSvg(payload: ChartPayload): string {
 
 async function ogCard(icon: string, payload: ChartPayload): Promise<Buffer> {
   const image = new ImageResponse(
-    (
-      <div style={{ width: W, height: H, display: "flex", background: "linear-gradient(180deg, #1d1d21, #09090b 65%)", fontFamily: "Pretendard" }}>
+    <div
+      style={{
+        width: W,
+        height: H,
+        display: "flex",
+        background: "linear-gradient(180deg, #1d1d21, #09090b 65%)",
+        fontFamily: "Pretendard",
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        alt=""
+        src={dataUri(chartSvg(payload))}
+        width={W}
+        height={H}
+        style={{ position: "absolute", left: 0, top: 0 }}
+      />
+      <div style={{ display: "flex", alignItems: "center", position: "absolute", left: 72, top: 64 }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="" src={dataUri(chartSvg(payload))} width={W} height={H} style={{ position: "absolute", left: 0, top: 0 }} />
-        <div style={{ display: "flex", alignItems: "center", position: "absolute", left: 72, top: 64 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="" src={dataUri(icon)} width={124} height={124} />
-          <div style={{ display: "flex", flexDirection: "column", marginLeft: 34 }}>
-            <div style={{ display: "flex", fontSize: 84, fontWeight: 800, lineHeight: 1, color: "#f4f4f5" }}>
-              KBO <span style={{ color: "#a1a1aa", marginLeft: 20 }}>144</span>
-            </div>
-            <div style={{ display: "flex", marginTop: 18, fontSize: 34, fontWeight: 600, lineHeight: 1, color: "#d4d4d8" }}>
-              KBO 리그 승패마진과 경기별 승리확률
-            </div>
+        <img alt="" src={dataUri(icon)} width={124} height={124} />
+        <div style={{ display: "flex", flexDirection: "column", marginLeft: 34 }}>
+          <div style={{ display: "flex", fontSize: 84, fontWeight: 800, lineHeight: 1, color: "#f4f4f5" }}>
+            KBO <span style={{ color: "#a1a1aa", marginLeft: 20 }}>144</span>
+          </div>
+          <div
+            style={{ display: "flex", marginTop: 18, fontSize: 34, fontWeight: 600, lineHeight: 1, color: "#d4d4d8" }}
+          >
+            KBO 리그 승패마진과 경기별 승리확률
           </div>
         </div>
       </div>
-    ),
+    </div>,
     {
       width: W,
       height: H,
@@ -92,7 +107,9 @@ async function ogCard(icon: string, payload: ChartPayload): Promise<Buffer> {
       ],
     },
   );
-  return sharp(Buffer.from(await image.arrayBuffer())).png({ palette: true, quality: 95 }).toBuffer();
+  return sharp(Buffer.from(await image.arrayBuffer()))
+    .png({ palette: true, quality: 95 })
+    .toBuffer();
 }
 
 async function latestPayload(): Promise<ChartPayload> {
@@ -106,9 +123,16 @@ async function latestPayload(): Promise<ChartPayload> {
 
 async function main() {
   const icon = await readFile(app("icon.svg"), "utf8");
-  const render = (svg: string, size: number) => sharp(Buffer.from(svg), { density: 72 * (size / 32) * 2 }).resize(size, size).png().toBuffer();
+  const render = (svg: string, size: number) =>
+    sharp(Buffer.from(svg), { density: 72 * (size / 32) * 2 })
+      .resize(size, size)
+      .png()
+      .toBuffer();
 
-  await writeFile(app("favicon.ico"), ico(await Promise.all([16, 32, 48].map(async (size) => ({ size, png: await render(icon, size) })))));
+  await writeFile(
+    app("favicon.ico"),
+    ico(await Promise.all([16, 32, 48].map(async (size) => ({ size, png: await render(icon, size) })))),
+  );
   // iOS applies its own corner mask, so the tile must fill the square.
   await writeFile(app("apple-icon.png"), await render(icon.replace(' rx="8"', ""), 180));
   await writeFile(app("opengraph-image.png"), await ogCard(icon, await latestPayload()));

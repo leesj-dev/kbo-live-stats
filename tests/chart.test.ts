@@ -55,7 +55,10 @@ test("더블헤더 1차전이 끝난 지점은 1차전까지의 성적이다", (
     ["2027-04-10", "1", "w"],
     ["2027-04-10", "2", "w"],
   ]);
-  assert.deepEqual(detail(winProb, "margin").map((p) => Number(p.y.toFixed(3))), [0, 0.2, -0.2, 1, 1, 1.2, 0.8, 2]);
+  assert.deepEqual(
+    detail(winProb, "margin").map((p) => Number(p.y.toFixed(3))),
+    [0, 0.2, -0.2, 1, 1, 1.2, 0.8, 2],
+  );
 });
 
 test("확대한 구간의 왼쪽 끝 점도 세로축 범위에 들어온다", () => {
@@ -75,7 +78,10 @@ test("확대한 구간의 왼쪽 끝 점도 세로축 범위에 들어온다", (
 test("날짜 수가 줄어도 가로축 눈금을 만든다", () => {
   const dates = ["2027-03-20", "2027-03-21"];
   assert.deepEqual(buildXTicks("date", 150, 180, dates, false), [{ x: 1, label: "3/21" }]);
-  assert.deepEqual(buildXTicks("date", 0, 1, dates, false).map((t) => t.label), ["3/20", "3/21"]);
+  assert.deepEqual(
+    buildXTicks("date", 0, 1, dates, false).map((t) => t.label),
+    ["3/20", "3/21"],
+  );
   assert.deepEqual(buildXTicks("date", 0, 0, [], false), []);
 });
 
@@ -89,7 +95,8 @@ test("가까운 선을 고르고, 멀리 벗어나면 놓는다", () => {
     { team: "LG", pts: [{ px: 0, py: 0 }] },
     { team: "KT", pts: [{ px: 0, py: 40 }] },
   ];
-  const pick = (my: number, sticky: string | null) => pickHoverPoint(series, (p) => p, 0, my, sticky, false)?.team ?? null;
+  const pick = (my: number, sticky: string | null) =>
+    pickHoverPoint(series, (p) => p, 0, my, sticky, false)?.team ?? null;
   assert.equal(pick(35, null), "KT");
   assert.equal(pick(35, "LG"), "LG");
   assert.equal(pick(500, "LG"), null);

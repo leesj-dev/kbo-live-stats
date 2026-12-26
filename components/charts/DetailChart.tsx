@@ -340,28 +340,28 @@ export function DetailChart({
   // the next point. Interpolating keeps the line (and end label) advancing
   // smoothly during playback. Returns the path and its interpolated endpoint.
   const clipSeries = (pts: Point[]): { d: string; ex: number; ey: number } | null => {
-      const cmds: string[] = [];
-      let ex = NaN;
-      let ey = NaN;
-      for (let i = 0; i < pts.length; i++) {
-        const p = pts[i];
-        if (p.x <= rMax) {
-          cmds.push(`${cmds.length === 0 ? "M" : "L"}${sx(p.x).toFixed(1)} ${sy(p.y).toFixed(1)}`);
-          ex = p.x;
-          ey = p.y;
-        } else {
-          const prev = pts[i - 1];
-          if (prev && p.x !== prev.x) {
-            const t = (rMax - prev.x) / (p.x - prev.x);
-            ex = rMax;
-            ey = prev.y + (p.y - prev.y) * t;
-            cmds.push(`L${sx(ex).toFixed(1)} ${sy(ey).toFixed(1)}`);
-          }
-          break;
+    const cmds: string[] = [];
+    let ex = NaN;
+    let ey = NaN;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (p.x <= rMax) {
+        cmds.push(`${cmds.length === 0 ? "M" : "L"}${sx(p.x).toFixed(1)} ${sy(p.y).toFixed(1)}`);
+        ex = p.x;
+        ey = p.y;
+      } else {
+        const prev = pts[i - 1];
+        if (prev && p.x !== prev.x) {
+          const t = (rMax - prev.x) / (p.x - prev.x);
+          ex = rMax;
+          ey = prev.y + (p.y - prev.y) * t;
+          cmds.push(`L${sx(ex).toFixed(1)} ${sy(ey).toFixed(1)}`);
         }
+        break;
       }
-      if (cmds.length === 0) return null;
-      return { d: cmds.join(" "), ex, ey };
+    }
+    if (cmds.length === 0) return null;
+    return { d: cmds.join(" "), ex, ey };
   };
 
   const { svgRef, hover, onMove, onLeave } = useChartHover<Point>({
@@ -396,14 +396,7 @@ export function DetailChart({
         role="img"
         aria-label={`${winProb.season} KBO 승리확률 상세차트`}
       >
-        <ChartAxes
-          geo={geo}
-          sx={sx}
-          sy={sy}
-          yTicks={yTicks}
-          xTicks={xTicks}
-          yAxis={yAxis}
-        />
+        <ChartAxes geo={geo} sx={sx} sy={sy} yTicks={yTicks} xTicks={xTicks} yAxis={yAxis} />
 
         {seriesList.map((s, idx) => {
           const color = TEAM_COLORS[s.team];
@@ -416,11 +409,7 @@ export function DetailChart({
           if (!clipped) return null;
 
           return (
-            <g
-              key={s.team}
-              style={{ opacity: dim ? 0.18 : 1 }}
-              className="transition-opacity duration-150"
-            >
+            <g key={s.team} style={{ opacity: dim ? 0.18 : 1 }} className="transition-opacity duration-150">
               <path
                 d={clipped.d}
                 fill="none"

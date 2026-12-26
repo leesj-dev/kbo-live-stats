@@ -25,7 +25,8 @@ export const SEASONS = Object.keys(REGULAR_SEASON_START_DATES)
 // Seasons whose opener has arrived (KST), newest first. A future season can be
 // registered in REGULAR_SEASON_START_DATES early without becoming the default
 // view: the site switches over by itself on opening day.
-export const startedSeasons = (today: string = kstYmd()) => SEASONS.filter((s) => REGULAR_SEASON_START_DATES[s] <= today);
+export const startedSeasons = (today: string = kstYmd()) =>
+  SEASONS.filter((s) => REGULAR_SEASON_START_DATES[s] <= today);
 
 export const currentSeason = (today?: string) => startedSeasons(today)[0];
 

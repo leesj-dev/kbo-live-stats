@@ -90,7 +90,9 @@ async function fetchLiveSeries(
   for (let inn = startInn; inn <= currentInning; inn++) {
     const r = await fetchRelayInning(gameId, inn);
     if (r.state) state = r.state;
-    points.push(...(r.points.length ? r.points.sort((a, b) => a.no - b.no) : storedPoints.filter((p) => p.inn === inn)));
+    points.push(
+      ...(r.points.length ? r.points.sort((a, b) => a.no - b.no) : storedPoints.filter((p) => p.inn === inn)),
+    );
     await sleep(40);
   }
 
@@ -101,7 +103,13 @@ async function fetchLiveSeries(
   };
 }
 
-function buildLiveRows(game: ScheduleGame, home: number[], innings: number[], state: RelayGameState | null, livePad: number): LiveUpsertRow[] {
+function buildLiveRows(
+  game: ScheduleGame,
+  home: number[],
+  innings: number[],
+  state: RelayGameState | null,
+  livePad: number,
+): LiveUpsertRow[] {
   const homeName = CODE_TO_TEAM[game.homeTeamCode];
   const awayName = CODE_TO_TEAM[game.awayTeamCode];
   if (!homeName || !awayName || home.length < 1) return [];
@@ -328,8 +336,7 @@ export async function fetchLiveGames(
     }
   }
 
-  const allFinishedToday =
-    games.length > 0 && games.every((g) => g.cancel || g.statusCode === "RESULT");
+  const allFinishedToday = games.length > 0 && games.every((g) => g.cancel || g.statusCode === "RESULT");
 
   return { rows, finishedCount, allFinishedToday };
 }

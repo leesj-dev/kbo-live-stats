@@ -56,30 +56,11 @@ function Sparkline({
   const gid = `wpfill-${color.replace(/[^a-z0-9]/gi, "")}`;
 
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      width={W}
-      height={H}
-      className="block"
-    >
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block">
       <defs>
-        <linearGradient
-          id={gid}
-          x1="0"
-          y1="0"
-          x2="0"
-          y2="1"
-        >
-          <stop
-            offset="0%"
-            stopColor={color}
-            stopOpacity={0.28}
-          />
-          <stop
-            offset="100%"
-            stopColor={color}
-            stopOpacity={0}
-          />
+        <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={color} stopOpacity={0.28} />
+          <stop offset="100%" stopColor={color} stopOpacity={0} />
         </linearGradient>
       </defs>
 
@@ -121,25 +102,10 @@ function Sparkline({
         strokeDasharray="2 3"
       />
 
-      <path
-        d={area}
-        fill={`url(#${gid})`}
-      />
-      <path
-        d={path}
-        fill="none"
-        stroke={color}
-        strokeWidth={1.5}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
+      <path d={area} fill={`url(#${gid})`} />
+      <path d={path} fill="none" stroke={color} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />
       {/* Final outcome dot */}
-      <circle
-        cx={sx(n - 1)}
-        cy={sy(series[n - 1])}
-        r={2.4}
-        fill={endColor}
-      />
+      <circle cx={sx(n - 1)} cy={sy(series[n - 1])} r={2.4} fill={endColor} />
     </svg>
   );
 }
@@ -148,10 +114,7 @@ function Row({ label, value, accent }: { label: string; value: string; accent?: 
   return (
     <div className="flex items-center justify-between gap-6">
       <span className="text-[11px] text-[var(--color-muted)]">{label}</span>
-      <span
-        className="tnum text-[12px] font-semibold"
-        style={{ color: accent ?? "var(--color-fg)" }}
-      >
+      <span className="tnum text-[12px] font-semibold" style={{ color: accent ?? "var(--color-fg)" }}>
         {value}
       </span>
     </div>
@@ -182,18 +145,12 @@ export function WinProbTooltip({
     >
       <div className="mb-0.5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-1.5">
-          <span
-            className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-            style={{ background: color }}
-          />
+          <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} />
           <span className="text-[13px] font-semibold text-[var(--color-fg)]">{getTeamFullName(team, c.date)}</span>
           <span className="ml-1 text-[11px] text-[var(--color-muted)]">{c.date}</span>
         </div>
         {games.length === 1 && (
-          <span
-            className="text-[14px] font-bold"
-            style={{ color: OUTCOME_COLOR[wpOutcome(games[0].wpClose)] }}
-          >
+          <span className="text-[14px] font-bold" style={{ color: OUTCOME_COLOR[wpOutcome(games[0].wpClose)] }}>
             {resultText(games[0])}
           </span>
         )}
@@ -202,15 +159,14 @@ export function WinProbTooltip({
       {games.map((g, idx) => (
         <div
           key={idx}
-          className={idx > 0 ? "mt-1.5 border-t border-[var(--color-line)] pt-1.5 flex flex-col gap-1" : "flex flex-col gap-1"}
+          className={
+            idx > 0 ? "mt-1.5 border-t border-[var(--color-line)] pt-1.5 flex flex-col gap-1" : "flex flex-col gap-1"
+          }
         >
           {games.length > 1 && (
             <div className="mb-0.5 flex items-center justify-between gap-6">
               <span className="text-[14px] font-bold text-white">{`DH${idx + 1}`}</span>
-              <span
-                className="text-[14px] font-bold"
-                style={{ color: OUTCOME_COLOR[wpOutcome(g.wpClose)] }}
-              >
+              <span className="text-[14px] font-bold" style={{ color: OUTCOME_COLOR[wpOutcome(g.wpClose)] }}>
                 {resultText(g)}
               </span>
             </div>
@@ -218,24 +174,11 @@ export function WinProbTooltip({
 
           {g.series.length >= 2 && (
             <div className="mb-1 -mx-0.5">
-              <Sparkline
-                series={g.series}
-                innings={g.innings}
-                color={color}
-                gained={g.gained}
-              />
+              <Sparkline series={g.series} innings={g.innings} color={color} gained={g.gained} />
             </div>
           )}
-          <Row
-            label="최고 승리확률"
-            value={pct(g.wpHigh)}
-            accent={WIN_COLOR}
-          />
-          <Row
-            label="최저 승리확률"
-            value={pct(g.wpLow)}
-            accent={LOSS_COLOR}
-          />
+          <Row label="최고 승리확률" value={pct(g.wpHigh)} accent={WIN_COLOR} />
+          <Row label="최저 승리확률" value={pct(g.wpLow)} accent={LOSS_COLOR} />
         </div>
       ))}
     </div>

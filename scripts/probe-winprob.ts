@@ -47,7 +47,9 @@ async function main() {
   const wp = await fetchGameWinProb(gameId);
   if (wp) {
     console.log(`✓ fetchGameWinProb parsed ${wp.home.length} points.`);
-    console.log(`  home: open=${wp.home[0]} max=${Math.max(...wp.home)} min=${Math.min(...wp.home)} close=${wp.home.at(-1)}`);
+    console.log(
+      `  home: open=${wp.home[0]} max=${Math.max(...wp.home)} min=${Math.min(...wp.home)} close=${wp.home.at(-1)}`,
+    );
   } else {
     console.log("✗ fetchGameWinProb found no parseable series — adjust WINPROB_CANDIDATES / extractHomeWinProbSeries.");
   }

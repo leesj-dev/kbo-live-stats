@@ -6,9 +6,7 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: __dirname,
   // Team emblem images are served from Naver's CDN.
   images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "sports-phinf.pstatic.net" },
-    ],
+    remotePatterns: [{ protocol: "https", hostname: "sports-phinf.pstatic.net" }],
   },
 };
 

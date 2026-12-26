@@ -232,4 +232,3 @@ export function getSymmetricDashArray(L: number, dash = 1, desiredGap = 3): stri
   const g = (L - count * dash) / (count - 1);
   return `${dash} ${g}`;
 }
-

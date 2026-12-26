@@ -113,7 +113,9 @@ const MAX_INNING = 15;
 // The confirmed endpoint. `{id}` is the Naver gameId (e.g. 20250405LTSS02025);
 // the crawler appends `?inning={n}`. Kept as a one-item list so the diagnostic
 // probe (scripts/probe-winprob.ts) can still iterate and report on it.
-export const WINPROB_CANDIDATES: { name: string; path: string }[] = [{ name: "relay", path: `${GAME_BASE}/{id}/relay` }];
+export const WINPROB_CANDIDATES: { name: string; path: string }[] = [
+  { name: "relay", path: `${GAME_BASE}/{id}/relay` },
+];
 
 export type RelayPoint = { no: number; home: number; inn: number };
 
@@ -158,7 +160,8 @@ const toInt = (v: unknown): number | null => {
 };
 
 export function extractGameState(json: unknown): RelayGameState | null {
-  const gs = (json as { result?: { textRelayData?: { currentGameState?: unknown } } })?.result?.textRelayData?.currentGameState;
+  const gs = (json as { result?: { textRelayData?: { currentGameState?: unknown } } })?.result?.textRelayData
+    ?.currentGameState;
   if (!gs || typeof gs !== "object") return null;
   const g = gs as Record<string, unknown>;
   return {
@@ -172,7 +175,10 @@ export function extractGameState(json: unknown): RelayGameState | null {
  * Fetch a single relay inning: its valid win-probability points plus the current
  * game state. One HTTP request — the building block for incremental live polling.
  */
-export async function fetchRelayInning(gameId: string, inning: number): Promise<{ points: RelayPoint[]; state: RelayGameState | null }> {
+export async function fetchRelayInning(
+  gameId: string,
+  inning: number,
+): Promise<{ points: RelayPoint[]; state: RelayGameState | null }> {
   const json = await fetchRelayJson(gameId, inning);
   return { points: extractInningPoints(json), state: extractGameState(json) };
 }
@@ -237,7 +243,11 @@ const OUTCOME_PCT = { w: 100, l: 0, d: 50 } as const;
 // short of 100%/0%. Since the outcome is already known, force the series (and
 // its aligned innings) to end there — this is what the chart line and tooltip
 // sparkline actually draw, so `wpClose` alone isn't enough to fix the visual.
-function withDeterministicClose(series: number[], innings: number[], closePct: number): { series: number[]; innings: number[] } {
+function withDeterministicClose(
+  series: number[],
+  innings: number[],
+  closePct: number,
+): { series: number[]; innings: number[] } {
   if (!series.length || Math.abs(series[series.length - 1] - closePct) < 1) return { series, innings };
   return {
     series: [...series, closePct],
@@ -270,7 +280,12 @@ export async function fetchWinProbabilities(
   const rows: WinProbRow[] = [];
 
   let games = (await listGames(fromYmd, toYmd)).filter(
-    (g) => isTrackedKboGame(g.roundCode) && !g.cancel && (g.statusCode === "RESULT" || g.statusCode === "ENDED") && g.gameDate >= fromDash && g.gameDate <= toDash,
+    (g) =>
+      isTrackedKboGame(g.roundCode) &&
+      !g.cancel &&
+      (g.statusCode === "RESULT" || g.statusCode === "ENDED") &&
+      g.gameDate >= fromDash &&
+      g.gameDate <= toDash,
   );
 
   games = games.filter((g) => gameWinner(g) !== null);

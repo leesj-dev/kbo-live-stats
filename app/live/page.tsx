@@ -9,14 +9,7 @@ export const dynamic = "force-dynamic";
 
 async function LiveBoardContainer() {
   const { ymd, games, navDates, today } = await getLiveBoardData();
-  return (
-    <LiveBoard
-      initialYmd={ymd}
-      initialGames={games}
-      dates={navDates}
-      todayYmd={today}
-    />
-  );
+  return <LiveBoard initialYmd={ymd} initialGames={games} dates={navDates} todayYmd={today} />;
 }
 
 function LiveBoardSkeleton() {
@@ -83,7 +76,6 @@ function LiveBoardSkeleton() {
                   <span className="ml-auto h-3 w-4 rounded bg-[var(--color-panel-2)] shimmer" />
                   <span className="h-2.5 w-8 rounded bg-[var(--color-panel-2)] shimmer" />
                 </div>
-
               </div>
               {/* Status Pill */}
               <span className="mt-0.5 h-[18px] w-10 rounded-full bg-[var(--color-panel-2)] shimmer" />
@@ -96,9 +88,6 @@ function LiveBoardSkeleton() {
     </div>
   );
 }
-
-
-
 
 export default async function LivePage() {
   return (

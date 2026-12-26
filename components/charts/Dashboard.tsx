@@ -6,7 +6,17 @@ import { type WinProbPayload } from "@/lib/winprob";
 import type { LiveGameCard } from "@/lib/live";
 import { TEAM_COLORS, getTeamShortName } from "@/lib/teams";
 import { dashed, kstYmd } from "@/lib/dates";
-import { chartGeometry, fmtMonthDay, fmtRate, fmtSigned, NEGATIVE_COLOR, NEUTRAL_COLOR, POSITIVE_COLOR, type XAxis, type YAxis } from "@/lib/chart";
+import {
+  chartGeometry,
+  fmtMonthDay,
+  fmtRate,
+  fmtSigned,
+  NEGATIVE_COLOR,
+  NEUTRAL_COLOR,
+  POSITIVE_COLOR,
+  type XAxis,
+  type YAxis,
+} from "@/lib/chart";
 import { MarginChart } from "./MarginChart";
 import { DetailChart } from "./DetailChart";
 import { SiteNav } from "@/components/ui/SiteNav";
@@ -405,7 +415,8 @@ export function Dashboard({
           onChange={setChartKind}
           info={
             <InfoTooltip label="상세 차트 안내">
-              <b className="font-semibold">상세</b> 차트는 경기 중 승리확률의 흐름까지 반영해서 보여줍니다. 2024 시즌부터 지원합니다.
+              <b className="font-semibold">상세</b> 차트는 경기 중 승리확률의 흐름까지 반영해서 보여줍니다. 2024
+              시즌부터 지원합니다.
             </InfoTooltip>
           }
           options={[
@@ -471,7 +482,9 @@ export function Dashboard({
                   <div className="flex aspect-[16/9] w-full min-h-[300px] items-center justify-center">
                     <div className="text-center">
                       <div className="mb-2.5 h-8 w-8 animate-spin rounded-full border-4 border-[var(--color-amber)] border-t-transparent mx-auto"></div>
-                      <span className="text-sm font-semibold text-[var(--color-muted)]">상세 승리확률 데이터를 불러오는 중...</span>
+                      <span className="text-sm font-semibold text-[var(--color-muted)]">
+                        상세 승리확률 데이터를 불러오는 중...
+                      </span>
                     </div>
                   </div>
                 )
@@ -490,10 +503,7 @@ export function Dashboard({
                   todayDate={todayDate}
                 />
               )}
-              <div
-                className="mt-5 flex items-start"
-                style={{ paddingRight: geo.M.right }}
-              >
+              <div className="mt-5 flex items-start" style={{ paddingRight: geo.M.right }}>
                 <button
                   onClick={isPlaying ? pausePlayback : startPlayback}
                   className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[10px] border border-[var(--color-line)] bg-[var(--color-panel)] text-[var(--color-muted)] hover:text-[var(--color-fg)] hover:bg-[var(--color-panel-2)]/60 transition-colors shadow-sm cursor-pointer select-none active:scale-[0.95]"
@@ -510,13 +520,7 @@ export function Dashboard({
                       strokeLinejoin="round"
                       strokeLinecap="round"
                     >
-                      <rect
-                        x="5"
-                        y="5"
-                        width="14"
-                        height="14"
-                        rx="3"
-                      />
+                      <rect x="5" y="5" width="14" height="14" rx="3" />
                     </svg>
                   ) : (
                     <svg
@@ -533,10 +537,7 @@ export function Dashboard({
                   )}
                 </button>
 
-                <div
-                  className="flex-1"
-                  style={{ paddingLeft: geo.narrow ? 18 : 20 }}
-                >
+                <div className="flex-1" style={{ paddingLeft: geo.narrow ? 18 : 20 }}>
                   <RangeSlider
                     min={sliderMin}
                     max={sliderMax}
@@ -588,7 +589,9 @@ export function Dashboard({
                       hi ? "bg-[var(--color-panel-2)]" : "hover:bg-[var(--color-panel-2)]/60"
                     } ${off ? "opacity-40" : ""} ${noData ? "cursor-not-allowed" : ""}`}
                   >
-                    <span className="w-4 font-mono text-[12px] font-medium tabular-nums text-[var(--color-muted)]">{s.rank}</span>
+                    <span className="w-4 font-mono text-[12px] font-medium tabular-nums text-[var(--color-muted)]">
+                      {s.rank}
+                    </span>
                     <span
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
                       style={{
@@ -596,7 +599,9 @@ export function Dashboard({
                         boxShadow: off ? "none" : `0 0 6px ${TEAM_COLORS[s.team]}66`,
                       }}
                     />
-                    <span className="flex-1 truncate text-[13px] font-medium text-[var(--color-fg)]">{getTeamShortName(s.team, payload.season)}</span>
+                    <span className="flex-1 truncate text-[13px] font-medium text-[var(--color-fg)]">
+                      {getTeamShortName(s.team, payload.season)}
+                    </span>
                     <span
                       className="font-mono text-[12px] font-semibold tabular-nums"
                       style={{ color: signColor(yAxis === "winRate" ? s.winRate - 0.5 : s.margin) }}
