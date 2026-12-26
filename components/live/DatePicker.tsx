@@ -83,13 +83,13 @@ export function DatePicker({
     >
       <button
         onClick={() => setOpen((o) => !o)}
-        className="cursor-pointer rounded-lg px-2.5 py-1 text-[17px] font-bold text-[var(--color-fg)] transition-colors hover:bg-[var(--color-panel-2)]/60"
+        className="cursor-pointer rounded-xl px-2.5 py-1 text-[17px] font-bold text-[var(--color-fg)] transition-colors hover:bg-[var(--color-panel-2)]/60"
       >
         {label}
       </button>
 
       {open && (
-        <div className="absolute left-1/2 top-[calc(100%+8px)] z-50 -translate-x-1/2 rounded-xl border border-[var(--color-line-strong)] bg-[var(--color-panel-2)] p-3 shadow-xl">
+        <div className="absolute left-1/2 top-[calc(100%+8px)] z-50 -translate-x-1/2 rounded-2xl border border-[var(--color-line-strong)] bg-[var(--color-panel-2)] p-3 shadow-xl">
           <div className="mb-2 flex items-center justify-between">
             <MonthArrow
               dir="prev"
@@ -138,7 +138,7 @@ export function DatePicker({
                     onSelect(c.dash.replace(/-/g, ""));
                     setOpen(false);
                   }}
-                  className={`tnum flex h-9 w-9 items-center justify-center rounded-md text-[12.5px] transition-colors ${
+                  className={`tnum flex h-9 w-9 items-center justify-center rounded-lg text-[12.5px] transition-colors ${
                     isSelected ? "font-bold" : ""
                   } ${isEnabled ? "cursor-pointer text-[var(--color-fg)] hover:bg-[var(--color-panel)]" : "cursor-default text-[var(--color-muted)] opacity-35"}`}
                   style={
@@ -166,7 +166,7 @@ function MonthArrow({ dir, disabled, onClick }: { dir: "prev" | "next"; disabled
       onClick={onClick}
       disabled={disabled}
       aria-label={dir === "prev" ? "이전 달" : "다음 달"}
-      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--color-muted)] transition-colors hover:bg-[var(--color-panel)] hover:text-[var(--color-fg)] disabled:cursor-default disabled:opacity-25 disabled:hover:bg-transparent"
+      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[var(--color-muted)] transition-colors hover:bg-[var(--color-panel)] hover:text-[var(--color-fg)] disabled:cursor-default disabled:opacity-25 disabled:hover:bg-transparent"
     >
       <svg
         className="h-4 w-4"

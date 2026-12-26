@@ -232,7 +232,7 @@ export function MarginChart({
       {hover && (
         <div
           ref={tooltipRef}
-          className="pointer-events-none absolute z-40 flex w-max flex-col items-center whitespace-nowrap rounded-lg border border-[var(--color-line-strong)] bg-[var(--color-panel-2)]/95 px-4 py-2 text-center backdrop-blur transition-opacity duration-100"
+          className="pointer-events-none absolute z-40 flex w-max flex-col items-center whitespace-nowrap rounded-xl border border-[var(--color-line-strong)] bg-[var(--color-panel-2)]/95 px-4 py-2 text-center backdrop-blur transition-opacity duration-100"
           style={tooltipStyle}
         >
           <div className="flex items-center gap-1.5">

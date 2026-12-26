@@ -500,7 +500,7 @@ export function Dashboard({
               >
                 <button
                   onClick={isPlaying ? pausePlayback : startPlayback}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--color-line)] bg-[var(--color-panel)] text-[var(--color-muted)] hover:text-[var(--color-fg)] hover:bg-[var(--color-panel-2)]/60 transition-colors shadow-sm cursor-pointer select-none active:scale-[0.95]"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[10px] border border-[var(--color-line)] bg-[var(--color-panel)] text-[var(--color-muted)] hover:text-[var(--color-fg)] hover:bg-[var(--color-panel-2)]/60 transition-colors shadow-sm cursor-pointer select-none active:scale-[0.95]"
                   style={{ marginLeft: geo.narrow ? 6 : 8, marginTop: "22px" }}
                   aria-label={isPlaying ? "정지" : "재생"}
                 >
@@ -588,7 +588,7 @@ export function Dashboard({
                     onPointerEnter={() => !noData && setHighlight(s.team)}
                     onPointerLeave={() => !noData && setHighlight(null)}
                     disabled={noData}
-                    className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors ${
+                    className={`flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition-colors ${
                       hi ? "bg-[var(--color-panel-2)]" : "hover:bg-[var(--color-panel-2)]/60"
                     } ${off ? "opacity-40" : ""} ${noData ? "cursor-not-allowed" : ""}`}
                   >

@@ -50,7 +50,7 @@ export function InfoTooltip({ children, label = "도움말" }: { children: React
       {open && (
         <div
           role="tooltip"
-          className="absolute left-0 top-[calc(100%+8px)] z-50 w-[230px] rounded-lg border border-[var(--color-line-strong)] bg-[var(--color-panel-2)]/97 px-3 py-2.5 text-[12px] leading-relaxed text-[var(--color-fg)] shadow-lg backdrop-blur"
+          className="absolute left-0 top-[calc(100%+8px)] z-50 w-[230px] rounded-xl border border-[var(--color-line-strong)] bg-[var(--color-panel-2)]/97 px-3 py-2.5 text-[12px] leading-relaxed text-[var(--color-fg)] shadow-lg backdrop-blur"
         >
           <span
             className="absolute -top-1.5 left-[5px] h-3 w-3 rotate-45 border-l border-t border-[var(--color-line-strong)] bg-[var(--color-panel-2)]"

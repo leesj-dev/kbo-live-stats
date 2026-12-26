@@ -57,7 +57,7 @@ export function SeasonDropdown({
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex items-center gap-2.5 rounded-lg border border-[var(--color-line)] bg-[var(--color-panel)] py-2 pl-3.5 pr-3 transition-colors hover:border-[var(--color-line-strong)]"
+        className="flex items-center gap-2.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-panel)] py-2 pl-3.5 pr-3 transition-colors hover:border-[var(--color-line-strong)]"
       >
         <span className="font-bold text-xl leading-none text-[var(--color-fg)]">{current}</span>
         <span className="text-[12px] uppercase tracking-[0.1em] text-[var(--color-faint)]">시즌</span>
@@ -81,7 +81,7 @@ export function SeasonDropdown({
       {open && (
         <ul
           role="listbox"
-          className="scroll-thin absolute right-0 z-30 mt-2 max-h-72 w-32 overflow-y-auto rounded-xl border border-[var(--color-line-strong)] bg-[var(--color-panel-2)] p-1 shadow-2xl shadow-black/50"
+          className="scroll-thin absolute right-0 z-30 mt-2 max-h-72 w-32 overflow-y-auto rounded-2xl border border-[var(--color-line-strong)] bg-[var(--color-panel-2)] p-1 shadow-2xl shadow-black/50"
         >
           {seasons.map((s) => {
             const active = s === current;
@@ -96,7 +96,7 @@ export function SeasonDropdown({
                       router.push(seasonHref(s));
                     }
                   }}
-                  className={`flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[13px] tabular-nums transition-colors ${
+                  className={`flex w-full items-center justify-between rounded-[11px] px-3 py-1.5 text-[13px] tabular-nums transition-colors ${
                     active
                       ? "bg-[var(--color-amber)] font-semibold text-[#1a1405]"
                       : "text-[var(--color-muted)] hover:bg-[var(--color-panel)] hover:text-[var(--color-fg)]"

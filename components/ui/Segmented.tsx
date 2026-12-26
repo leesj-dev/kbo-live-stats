@@ -60,10 +60,10 @@ export function Segmented<T extends string>({
         {label}
         {info}
       </span>
-      <div className="relative inline-flex rounded-lg border border-[var(--color-line)] bg-[var(--color-panel)] p-0.5 select-none">
+      <div className="relative inline-flex rounded-xl border border-[var(--color-line)] bg-[var(--color-panel)] p-0.5 select-none">
         {/* Sliding background badge */}
         <span
-          className={`absolute top-0.5 bottom-0.5 rounded-[6px] bg-[var(--color-panel-2)] shadow-[inset_0_0_0_1px_var(--color-line-strong)] pointer-events-none ${
+          className={`absolute top-0.5 bottom-0.5 rounded-[9px] bg-[var(--color-panel-2)] shadow-[inset_0_0_0_1px_var(--color-line-strong)] pointer-events-none ${
             bgStyle.animate ? "transition-all duration-200 ease-[cubic-bezier(0.25,1,0.5,1)]" : ""
           }`}
           style={{
@@ -81,7 +81,7 @@ export function Segmented<T extends string>({
               ref={active ? activeBtnRef : null}
               onClick={() => !o.disabled && onChange(o.value)}
               disabled={o.disabled}
-              className={`relative z-10 rounded-[6px] px-3 sm:px-3.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer select-none active:scale-[0.98] ${
+              className={`relative z-10 rounded-[9px] px-3 sm:px-3.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer select-none active:scale-[0.98] ${
                 active
                   ? "text-[var(--color-fg)]"
                   : o.disabled

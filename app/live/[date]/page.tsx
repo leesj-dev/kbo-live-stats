@@ -41,7 +41,7 @@ function LiveBoardSkeleton() {
             <polyline points="15 18 9 12 15 6" />
           </svg>
         </button>
-        <div className="h-10 w-48 rounded-lg bg-[var(--color-panel-2)] shimmer" />
+        <div className="h-10 w-48 rounded-xl bg-[var(--color-panel-2)] shimmer" />
         <button
           disabled
           aria-label="다음 경기일"

@@ -177,7 +177,7 @@ export function WinProbTooltip({
   return (
     <div
       ref={ref}
-      className="pointer-events-none absolute z-40 flex w-max flex-col gap-1 whitespace-nowrap rounded-lg border border-[var(--color-line-strong)] bg-[var(--color-panel-2)]/95 px-3.5 py-2.5 backdrop-blur transition-opacity duration-100"
+      className="pointer-events-none absolute z-40 flex w-max flex-col gap-1 whitespace-nowrap rounded-xl border border-[var(--color-line-strong)] bg-[var(--color-panel-2)]/95 px-3.5 py-2.5 backdrop-blur transition-opacity duration-100"
       style={style}
     >
       <div className="mb-0.5 flex items-center justify-between gap-4">
