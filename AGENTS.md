@@ -23,6 +23,7 @@ npm run scrape:today [-- 20260613]  # single-day top-up (results + win prob) + r
 npm run collect [-- --once]      # home collector: live + daily crawl from this Mac (see Scrape cadences)
 npm run snapshot -- 2025          # write data/2025.json for offline (no-DB) preview
 npm run snapshot:winprob -- 2025 [--mock]  # data/2025-winprob.json (--mock = synthetic, no network)
+npm run brand:images [-- 2026]    # regenerate favicon, touch icon, and OG card from app/icon.svg
 npm run probe:winprob [-- <gameId>]   # diagnose the relay endpoint shape
 npm run verify:winprob -- <gameId>    # dump one game's extracted win-prob series to eyeball vs Naver
 ```

@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
+import icon from "@/app/icon.svg";
 import { currentSeason } from "@/lib/seasons";
 
 // Shared top navigation: the "KBO 144" wordmark plus the two equal sections —
@@ -69,12 +71,22 @@ export function SiteNav({ active }: { active: TabKey }) {
   }, [active]);
 
   return (
-    <header className="relative z-30 flex items-end gap-5 border-b border-[var(--color-line)]">
+    <header className="relative z-30 flex items-end gap-3 border-b sm:gap-5 border-[var(--color-line)]">
       <Link
         href={`/${currentSeason()}`}
-        className="pb-3 text-3xl font-extrabold leading-none text-[var(--color-fg)]"
+        className="flex shrink-0 items-center gap-1.5 whitespace-nowrap pb-3 text-2xl font-extrabold leading-none text-[var(--color-fg)] sm:gap-2.5 sm:text-3xl"
       >
-        KBO <span className="text-[var(--color-muted)]">144</span>
+        <Image
+          src={icon}
+          alt=""
+          width={30}
+          height={30}
+          unoptimized
+          className="h-6 w-6 sm:h-[30px] sm:w-[30px]"
+        />
+        <span>
+          KBO <span className="text-[var(--color-muted)]">144</span>
+        </span>
       </Link>
       <nav
         ref={navRef}
@@ -92,7 +104,7 @@ export function SiteNav({ active }: { active: TabKey }) {
               href={t.href}
               prefetch={true}
               aria-current={on ? "page" : undefined}
-              className={`px-2.5 pb-3 pt-1 text-[15px] font-semibold transition-colors ${
+              className={`whitespace-nowrap px-2 pb-3 pt-1 text-[14px] font-semibold sm:px-2.5 sm:text-[15px] transition-colors ${
                 on ? "text-[var(--color-fg)]" : "text-[var(--color-muted)] hover:text-[var(--color-fg)]"
               }`}
             >

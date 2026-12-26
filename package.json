@@ -15,6 +15,7 @@
     "snapshot": "tsx scripts/snapshot.ts",
     "snapshot:winprob": "tsx scripts/snapshot-winprob.ts",
     "probe:winprob": "tsx scripts/probe-winprob.ts",
+    "brand:images": "tsx scripts/brand-images.tsx",
     "db:push": "drizzle-kit push",
     "verify:winprob": "tsx scripts/verify-winprob.ts"
   },
