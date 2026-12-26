@@ -72,41 +72,31 @@ export function minRemainingPAs(inning: number, isTop: boolean, outs: number): n
 }
 
 // Incrementally fetch a live game's home-win-probability series: keep stored
-// points from innings before (currentInning − 1), re-fetch the last two innings
-// fresh, and concatenate. Re-fetching whole innings makes the merge clean (no
-// need to track per-pitch sequence numbers across ticks).
+// points from earlier innings, re-fetch the last two innings fresh (or from the
+// last stored inning on, when ticks were missed), and concatenate. Re-fetching
+// whole innings makes the merge clean (no need to track per-pitch sequence
+// numbers across ticks). An inning whose request fails keeps its stored points.
 async function fetchLiveSeries(
   gameId: string,
   currentInning: number,
   prev?: { series: number[]; innings: number[] },
 ): Promise<{ home: number[]; innings: number[]; state: RelayGameState | null }> {
-  const hasPrev = !!prev && prev.series.length > 0;
-  const startInn = hasPrev ? Math.max(1, currentInning - 1) : 1;
+  const lastStored = prev?.innings.at(-1);
+  const startInn = lastStored ? Math.max(1, Math.min(currentInning - 1, lastStored)) : 1;
+  const storedPoints = prev?.series.map((home, i) => ({ home, inn: prev.innings[i] })) ?? [];
 
-  const homeKept: number[] = [];
-  const innKept: number[] = [];
-  if (prev) {
-    for (let i = 0; i < prev.series.length; i++) {
-      if (prev.innings[i] < startInn) {
-        homeKept.push(prev.series[i]);
-        innKept.push(prev.innings[i]);
-      }
-    }
-  }
-
-  const fetched: { no: number; home: number; inn: number }[] = [];
+  const points = storedPoints.filter((p) => p.inn < startInn);
   let state: RelayGameState | null = null;
   for (let inn = startInn; inn <= currentInning; inn++) {
     const r = await fetchRelayInning(gameId, inn);
     if (r.state) state = r.state;
-    for (const p of r.points) fetched.push(p);
+    points.push(...(r.points.length ? r.points.sort((a, b) => a.no - b.no) : storedPoints.filter((p) => p.inn === inn)));
     await sleep(40);
   }
-  fetched.sort((a, b) => a.no - b.no);
 
   return {
-    home: [...homeKept, ...fetched.map((p) => clampPct(p.home))],
-    innings: [...innKept, ...fetched.map((p) => p.inn)],
+    home: points.map((p) => clampPct(p.home)),
+    innings: points.map((p) => p.inn),
     state,
   };
 }
