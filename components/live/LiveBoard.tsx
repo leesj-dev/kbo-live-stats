@@ -249,8 +249,11 @@ export function LiveBoard({
 
       {selectedGame && (
         <>
-          {/* Backdrop */}
-          <div
+          {/* Backdrop — keyboard users close with Escape, so it stays out of the tab order. */}
+          <button
+            type="button"
+            aria-label="닫기"
+            tabIndex={-1}
             className={`fixed inset-0 z-50 bg-black/75 backdrop-blur-md transition-opacity duration-300 ${isClosing ? "opacity-0" : "animate-modal-fade-in"}`}
             onClick={handleClose}
           />

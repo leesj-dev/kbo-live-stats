@@ -477,6 +477,19 @@ export function LiveGameCard({
   const awayWp = hasSeries ? card.awaySeries[card.awaySeries.length - 1] : null;
 
   const clickable = !!onClick;
+  // Only the grid cards open the modal; the expanded card stays a plain container.
+  const interactiveProps = clickable
+    ? {
+        role: "button",
+        tabIndex: 0,
+        onClick,
+        onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => {
+          if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+          e.preventDefault();
+          e.currentTarget.click();
+        },
+      }
+    : {};
 
   // The win-prob tooltip overflows below the card; while it's showing, raise the
   // whole card above sibling cards (which otherwise paint on top of it — notably
@@ -485,7 +498,7 @@ export function LiveGameCard({
 
   return (
     <div
-      onClick={onClick}
+      {...interactiveProps}
       data-game-id={card.gameId}
       className={`relative rounded-2xl border border-[var(--color-line)] bg-[var(--color-panel)]/60 p-4 ${cancelled ? "opacity-50" : ""} ${
         graphHover ? "z-30" : ""
@@ -528,7 +541,7 @@ export function LiveGameCard({
           취소
         </div>
       ) : hasSeries ? (
-        <GameGraph c={card} />
+        <GameGraph c={card} onHoverChange={setGraphHover} />
       ) : (
         <div className="flex h-[120px] items-center justify-center rounded-lg bg-[var(--color-panel-2)]/40 text-[13px] font-medium text-[var(--color-muted)]">
           {card.status === "scheduled" ? "경기 전" : "데이터 없음"}
