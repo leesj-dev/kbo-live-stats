@@ -174,6 +174,7 @@ export function buildWinProbPayload(season: number, rows: WinProbRow[], updatedA
           series: [], // Sparklines are drawn per subGame in the tooltip instead
           innings: [],
           subGames: group,
+          live: group.some((g) => g.live), // the day is undecided until every game ends
         });
       }
     }
