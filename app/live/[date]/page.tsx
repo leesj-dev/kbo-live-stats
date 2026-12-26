@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getLiveBoardData } from "@/lib/data";
+import { isValidYmd } from "@/lib/dates";
 import { LiveBoard } from "@/components/live/LiveBoard";
 import { SiteNav } from "@/components/ui/SiteNav";
 
@@ -100,7 +101,7 @@ function LiveBoardSkeleton() {
 
 export default async function LiveDatePage({ params }: { params: Promise<{ date: string }> }) {
   const { date } = await params;
-  if (!/^\d{8}$/.test(date)) notFound();
+  if (!isValidYmd(date)) notFound();
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-8 sm:py-8">

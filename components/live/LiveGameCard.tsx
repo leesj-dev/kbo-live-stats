@@ -323,9 +323,12 @@ function GameGraph({ c, onHoverChange }: { c: Card; onHoverChange?: (active: boo
     if (fetchedRef.current) return;
     fetchedRef.current = true;
     fetch(`/api/live/game/${c.gameId}`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => d?.plays && setPlays(d.plays as PlayDetail[]))
-      .catch(() => {});
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((d) => setPlays((d.plays ?? []) as PlayDetail[]))
+      .catch(() => {
+        fetchedRef.current = false; // try again on the next hover
+        setPlays((prev) => prev ?? []);
+      });
   }, [c.gameId]);
 
   const onEnter = () => {

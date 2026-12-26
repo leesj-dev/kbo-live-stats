@@ -5,6 +5,13 @@
 export const dashed = (yyyymmdd: string) =>
   `${yyyymmdd.slice(0, 4)}-${yyyymmdd.slice(4, 6)}-${yyyymmdd.slice(6, 8)}`;
 
+// Whether the text is a real calendar date in YYYYMMDD form.
+export function isValidYmd(ymd: string): boolean {
+  if (!/^\d{8}$/.test(ymd)) return false;
+  const d = new Date(`${dashed(ymd)}T00:00:00Z`);
+  return !isNaN(d.getTime()) && d.toISOString().startsWith(dashed(ymd));
+}
+
 // KST date as YYYYMMDD, with an optional day offset (e.g. -1 = yesterday).
 export function kstYmd(offsetDays = 0): string {
   const kst = new Date(Date.now() + 9 * 60 * 60 * 1000); // shift to KST

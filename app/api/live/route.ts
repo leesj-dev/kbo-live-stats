@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDateGames } from "@/lib/data";
-import { kstYmd } from "@/lib/dates";
+import { isValidYmd, kstYmd } from "@/lib/dates";
 
 // Public read endpoint: the day's slate + win-probability series for one date.
 // Polled by the LIVE board (per-date) and by the season page (no date → today,
@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const dateParam = url.searchParams.get("date"); // YYYYMMDD
-  const ymd = dateParam && /^\d{8}$/.test(dateParam) ? dateParam : kstYmd();
+  const ymd = dateParam && isValidYmd(dateParam) ? dateParam : kstYmd();
 
   const games = await getDateGames(ymd);
 

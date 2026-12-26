@@ -29,6 +29,7 @@ export function LiveBoard({
 }) {
   const [ymd, setYmd] = useState(initialYmd);
   const [games, setGames] = useState<Card[]>(initialGames);
+  const [gamesYmd, setGamesYmd] = useState(initialYmd); // the date `games` belongs to
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
   const [sourceRect, setSourceRect] = useState<DOMRect | null>(null);
   const [isClosing, setIsClosing] = useState(false);
@@ -171,14 +172,24 @@ export function LiveBoard({
   // Live polling
   useEffect(() => {
     let alive = true;
+    let loaded = firstRef.current;
+    let retry: ReturnType<typeof setTimeout> | undefined;
     const fetchGames = async () => {
       try {
         const res = await fetch(`/api/live?date=${ymd}`, { cache: "no-store" });
-        if (!res.ok) return;
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as { games?: Card[] };
-        if (alive) setGames(data.games ?? []);
+        if (!alive) return;
+        loaded = true;
+        setGames(data.games ?? []);
+        setGamesYmd(ymd);
       } catch {
-        /* ignore transient poll errors */
+        // A failed poll keeps the current cards, but after a date change those
+        // belong to another day, so keep trying until this day's arrive.
+        if (alive && !loaded) {
+          clearTimeout(retry);
+          retry = setTimeout(fetchGames, 3_000);
+        }
       }
     };
     if (firstRef.current) firstRef.current = false;
@@ -186,6 +197,7 @@ export function LiveBoard({
     const id = ymd === todayYmd ? setInterval(fetchGames, 30_000) : null;
     return () => {
       alive = false;
+      clearTimeout(retry);
       if (id) clearInterval(id);
     };
   }, [ymd, todayYmd]);
@@ -228,7 +240,10 @@ export function LiveBoard({
       </div>
 
       {games.length > 0 ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          className={`grid grid-cols-1 gap-4 transition-opacity sm:grid-cols-2 lg:grid-cols-3 ${gamesYmd === ymd ? "" : "pointer-events-none opacity-40"}`}
+          aria-busy={gamesYmd !== ymd}
+        >
           {games.map((g) => (
             <div
               key={g.gameId}

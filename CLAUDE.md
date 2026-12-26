@@ -9,7 +9,7 @@ npm run dev          # Next.js dev server (http://localhost:3000)
 npm run build        # production build
 npm run start        # serve the production build
 npx tsc --noEmit     # typecheck — the real "lint" here (see note below)
-npm test             # unit tests for standings, doubleheaders, dates, and live merging (no network or DB)
+npm test             # unit tests for standings, charts, scraping, live merging, and the data layer (no network or DB)
 
 npm run db:push      # push lib/db/schema.ts to Neon via drizzle-kit (no migration files)
 ```
@@ -84,7 +84,7 @@ Since late October 2026 Naver drops requests coming from Vercel, so crawling run
 
 ### Charts are hand-rolled SVG (no charting library)
 
-- `lib/chart.ts` — **framework-free** geometry, tick generation, formatters, and nearest-point hit-testing (`pickHoverPoint`, with sticky hysteresis). Pure functions, unit-testable in principle.
+- `lib/chart.ts` — **framework-free** geometry, tick generation, formatters, and nearest-point hit-testing (`pickHoverPoint`, with sticky hysteresis). Pure functions, covered by `tests/chart.test.ts`.
 - `components/charts/` — the React layer: `Dashboard` (page container), `MarginChart`, `DetailChart`, shared `ChartElements`, `SeasonDropdown`, and hooks `useChartHover` / `useSmoothedDomain` / `useTooltipPosition`.
 - The **detail chart** maps each plate-appearance win-prob onto the cumulative margin axis: within a game slot, 100% counts the game as a full win (+1 to margin), 0% as a loss (−1), linear in between (`DetailChart` `appendWpPoints`). The axis convention (50%→0, 100%→+1, 0%→−1) is documented at the top of `lib/winprob.ts`.
 

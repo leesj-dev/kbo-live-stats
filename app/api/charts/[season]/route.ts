@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getChartPayload, getWinProbPayload } from "@/lib/data";
+import { isValidSeason } from "@/lib/seasons";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ export async function GET(
   const { season: seasonStr } = await params;
   const season = Number(seasonStr);
 
-  if (!Number.isInteger(season) || isNaN(season)) {
+  if (!isValidSeason(season)) {
     return NextResponse.json({ error: "Invalid season parameter" }, { status: 400 });
   }
 

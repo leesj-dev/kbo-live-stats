@@ -400,7 +400,7 @@ export async function getLiveBoardData(requestedYmd?: string): Promise<{
   const today = kstYmd();
 
   // Run dates fetch and today's games fetch in parallel to minimize network RTT overhead
-  const [dates, todayGames] = await Promise.all([getCachedGameDates(), requestedYmd ? Promise.resolve([]) : getDateGames(today)]);
+  const [dates, todayGames] = await Promise.all([getCachedGameDates(), requestedYmd && requestedYmd !== today ? Promise.resolve([]) : getDateGames(today)]);
 
   const start = REGULAR_SEASON_START_DATES[Number(today.slice(0, 4))];
   const navSet = new Set(dates);

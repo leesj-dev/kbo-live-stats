@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
-import { formatKstDateTime, kstYmd } from "../lib/dates";
+import { formatKstDateTime, isValidYmd, kstYmd } from "../lib/dates";
 import { monthsBetween } from "../lib/naver";
 import { currentSeason, REGULAR_SEASON_START_DATES, seasonCrawlRange, startedSeasons } from "../lib/seasons";
 
@@ -55,4 +55,9 @@ test("조회할 달은 연도를 넘어 이어진다", () => {
     [2026, 12],
     [2027, 1],
   ]);
+});
+
+test("달력에 없는 날짜를 걸러낸다", () => {
+  for (const ok of ["20270410", "20280229"]) assert.equal(isValidYmd(ok), true, ok);
+  for (const bad of ["20270229", "20271301", "20270400", "00000000", "2027-04-10", "2027041", ""]) assert.equal(isValidYmd(bad), false, bad);
 });
