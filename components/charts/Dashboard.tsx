@@ -114,10 +114,12 @@ export function Dashboard({
 
   const [winProb, setWinProb] = useState<WinProbPayload | null>(initialWinProb);
   const [isLoadingWp, setIsLoadingWp] = useState(false);
-  const [liveTeams, setLiveTeams] = useState<Set<string>>(new Set());
+  const [liveTeams, setLiveTeams] = useState<Set<string> | null>(null); // null until the first poll
 
   const unfinishedTeamsToday = useMemo(() => {
-    const teams = new Set<string>(liveTeams);
+    // The poll is the fresher source; the win-prob payload may predate a final out.
+    if (liveTeams) return liveTeams;
+    const teams = new Set<string>();
     if (winProb) {
       for (const team of winProb.teams) {
         const games = winProb.byGame[team] ?? [];
@@ -137,13 +139,16 @@ export function Dashboard({
     setWinProb(initialWinProb);
   }, [payload.season, initialWinProb]);
 
+  // Runs again when the season payload is regenerated (a game finished); the old
+  // chart stays up meanwhile. `v` keeps the edge cache from answering with the
+  // response stored before that.
   useEffect(() => {
-    if (winProb) return;
+    if (initialWinProb) return;
     let alive = true;
     const fetchWp = async () => {
       setIsLoadingWp(true);
       try {
-        const res = await fetch(`/api/charts/${payload.season}`);
+        const res = await fetch(`/api/charts/${payload.season}?v=${encodeURIComponent(payload.updatedAt)}`);
         if (!res.ok) throw new Error("Fetch failed");
         const data = (await res.json()) as WinProbPayload;
         if (alive) {
@@ -161,7 +166,7 @@ export function Dashboard({
     return () => {
       alive = false;
     };
-  }, [payload.season, winProb]);
+  }, [payload.season, payload.updatedAt, initialWinProb]);
 
   // The active dataset drives the x-axis bounds and date labels.
   const activeDates = isDetailed && winProb ? winProb.dates : payload.dates;

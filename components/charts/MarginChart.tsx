@@ -118,7 +118,7 @@ export function MarginChart({
       if (pts.length) out.push({ team, pts });
     }
     return out;
-  }, [payload, visibleTeams, xAxis, yAxis, rMin, rMax]);
+  }, [payload, visibleTeams, xAxis, yAxis, rMin, rMax, unfinishedTeamsToday, todayDate]);
 
   const xMin = rMin - 1;
   const xMax = rMax;
