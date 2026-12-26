@@ -9,6 +9,7 @@ npm run dev          # Next.js dev server (http://localhost:3000)
 npm run build        # production build
 npm run start        # serve the production build
 npx tsc --noEmit     # typecheck — the real "lint" here (see note below)
+npm test             # unit tests for standings, doubleheaders, dates, and live merging (no network or DB)
 
 npm run db:push      # push lib/db/schema.ts to Neon via drizzle-kit (no migration files)
 ```
@@ -27,7 +28,7 @@ npm run verify:winprob -- <gameId>    # dump one game's extracted win-prob serie
 ```
 
 Notes:
-- **There is no test suite** and **no linter**. Use `npx tsc --noEmit` to verify changes.
+- There is **no linter**. Use `npm test` and `npx tsc --noEmit` to verify changes. Tests cover pure `lib/` logic only and mock the Naver relay.
 - To preview without a database, run a `snapshot*` script (or `snapshot:winprob -- 2025 --mock`) and `npm run dev` — the app reads `data/*.json` when `DATABASE_URL` is unset.
 
 ## Architecture

@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "test": "tsx --test \"tests/*.test.ts\"",
     "seed": "tsx scripts/seed.ts",
     "seed:winprob": "tsx scripts/seed-winprob.ts",
     "collect": "tsx scripts/collector.ts",
