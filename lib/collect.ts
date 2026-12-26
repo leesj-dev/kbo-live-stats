@@ -41,7 +41,7 @@ export async function collectPlays(games: ScheduleGame[], memory: Map<string, Pl
     if (g.cancel || done.has(g.gameId)) continue;
     if (g.statusCode === "RESULT") {
       const plays = await fetchGamePlays(g.gameId);
-      if (!plays.length) continue;
+      if (!plays?.length) continue; // retried on the next tick
       await upsertGamePlays(g.gameId, plays);
       done.add(g.gameId);
       memory.delete(g.gameId);
@@ -49,6 +49,7 @@ export async function collectPlays(games: ScheduleGame[], memory: Map<string, Pl
       const parsed = parseInning(g.statusInfo);
       if (!parsed) continue;
       const plays = await fetchGamePlays(g.gameId, { currentInning: parsed.inning, prev: memory.get(g.gameId) ?? [] });
+      if (!plays?.length) continue;
       memory.set(g.gameId, plays);
       await upsertGamePlays(g.gameId, plays);
     }

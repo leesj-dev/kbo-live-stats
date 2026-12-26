@@ -67,7 +67,11 @@ async function catchUp() {
   const rows = await fetchWinProbabilities(season, from, to, { excludeGameIds });
   await upsertWinProb(season, rows);
   const added = [...new Set(rows.map((r) => r.gameId))];
-  for (const id of added) await upsertGamePlays(id, await fetchGamePlays(id));
+  for (const id of added) {
+    const plays = await fetchGamePlays(id);
+    if (plays) await upsertGamePlays(id, plays);
+    else log(`catch-up: plate details for ${id} are incomplete, skipped`);
+  }
   await revalidate("all");
   log(`catch-up: ${results} result rows checked, ${added.length} games added`);
 }

@@ -18,10 +18,19 @@ export type GameResultRow = {
   opponentScore?: number | null;
 };
 
-function resultForTeam(game: ScheduleGame, isHome: boolean): "w" | "l" | "d" {
-  if (game.winner === "DRAW") return "d";
-  const teamWon = (isHome && game.winner === "HOME") || (!isHome && game.winner === "AWAY");
-  return teamWon ? "w" : "l";
+// The decided winner, or null while Naver has not settled it yet. A finished
+// game without a winner field is decided by its score; anything else must be
+// skipped, because "no winner" would otherwise read as a loss for both teams.
+function gameWinner(game: ScheduleGame): "HOME" | "AWAY" | "DRAW" | null {
+  if (game.winner === "HOME" || game.winner === "AWAY" || game.winner === "DRAW") return game.winner;
+  const { homeTeamScore: home, awayTeamScore: away } = game;
+  if (game.statusCode !== "RESULT" || home == null || away == null) return null;
+  return home > away ? "HOME" : home < away ? "AWAY" : "DRAW";
+}
+
+function resultForTeam(winner: "HOME" | "AWAY" | "DRAW", isHome: boolean): "w" | "l" | "d" {
+  if (winner === "DRAW") return "d";
+  return (winner === "HOME") === isHome ? "w" : "l";
 }
 
 /**
@@ -40,6 +49,8 @@ export async function fetchGames(season: number, fromYmd: string, toYmd: string)
     if (game.gameDate < fromDash || game.gameDate > toDash) continue;
     if (game.cancel) continue; // skip cancelled
     if (game.statusCode !== "RESULT") continue; // skip unfinished
+    const winner = gameWinner(game);
+    if (!winner) continue;
 
     for (const [code, isHome] of [
       [game.homeTeamCode, true],
@@ -55,7 +66,7 @@ export async function fetchGames(season: number, fromYmd: string, toYmd: string)
         team,
         gameId: game.gameId,
         gameDate: game.gameDate,
-        result: resultForTeam(game, isHome),
+        result: resultForTeam(winner, isHome),
         teamScore: isHome ? game.homeTeamScore : game.awayTeamScore,
         opponentScore: isHome ? game.awayTeamScore : game.homeTeamScore,
       });
@@ -218,11 +229,7 @@ function extremes(
   };
 }
 
-function outcomePct(game: ScheduleGame, isHome: boolean): number {
-  if (game.winner === "DRAW") return 50;
-  const won = (isHome && game.winner === "HOME") || (!isHome && game.winner === "AWAY");
-  return won ? 100 : 0;
-}
+const OUTCOME_PCT = { w: 100, l: 0, d: 50 } as const;
 
 // Naver's own win-rate box can get stuck on "업데이트중" (updating) after a
 // walk-off (끝내기): the winning run scores mid-plate-appearance, so the relay
@@ -266,6 +273,7 @@ export async function fetchWinProbabilities(
     (g) => isTrackedKboGame(g.roundCode) && !g.cancel && (g.statusCode === "RESULT" || g.statusCode === "ENDED") && g.gameDate >= fromDash && g.gameDate <= toDash,
   );
 
+  games = games.filter((g) => gameWinner(g) !== null);
   if (opts.excludeGameIds) {
     const excludeSet = new Set(opts.excludeGameIds);
     games = games.filter((g) => !excludeSet.has(g.gameId));
@@ -303,7 +311,7 @@ export async function fetchWinProbabilities(
       ] as const) {
         const team = code ? CODE_TO_TEAM[code] : undefined;
         if (!team || series.length < 3) continue;
-        const target = outcomePct(game, isHome);
+        const target = OUTCOME_PCT[resultForTeam(gameWinner(game)!, isHome)];
         const fixed = withDeterministicClose(series, wp.innings, target);
         const e = extremes(fixed.series, target);
         rows.push({

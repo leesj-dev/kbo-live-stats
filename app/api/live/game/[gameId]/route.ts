@@ -30,7 +30,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ gameId:
   if (process.env.VERCEL) {
     return NextResponse.json({ gameId, plays: [] }, { headers: { "Cache-Control": "public, s-maxage=20, stale-while-revalidate=60" } });
   }
-  const plays = await fetchGamePlays(gameId);
+  const plays = (await fetchGamePlays(gameId)) ?? [];
   if (plays.length > 0) {
     upsertGamePlays(gameId, plays).catch((err) =>
       console.error(`Failed to cache plays in DB for ${gameId}:`, err),

@@ -1,36 +1,9 @@
 import assert from "node:assert/strict";
-import { EventEmitter } from "node:events";
-import https from "node:https";
-import test, { type TestContext } from "node:test";
+import test from "node:test";
 import { fetchLiveGames, hasActiveLiveWindow, minRemainingPAs, parseInning, type PrevRow } from "../lib/live";
 import type { ScheduleGame } from "../lib/naver";
 import { fetchGameWinProb } from "../lib/scraper";
-
-type Relay = (inning: number) => number[] | null;
-
-// 네이버 대신 이닝별 홈팀 승리확률을 돌려준다. null은 요청 실패다.
-function mockRelay(t: TestContext, relay: Relay) {
-  const requested: number[] = [];
-  t.mock.method(https, "get", ((url: string, _options: unknown, onResponse: (res: EventEmitter) => void) => {
-    const inning = Number(new URL(url).searchParams.get("inning"));
-    requested.push(inning);
-    const points = relay(inning);
-    const req = Object.assign(new EventEmitter(), { destroy() {} });
-    setImmediate(() => {
-      const res = Object.assign(new EventEmitter(), { statusCode: points ? 200 : 503, setEncoding() {} });
-      onResponse(res);
-      const textRelays = (points ?? []).map((home, i) => ({
-        no: inning * 100 + i,
-        inn: inning,
-        metricOption: { homeTeamWinRate: home, awayTeamWinRate: 100 - home },
-      }));
-      res.emit("data", JSON.stringify({ result: { textRelayData: { textRelays } } }));
-      res.emit("end");
-    });
-    return req;
-  }) as unknown as typeof https.get);
-  return requested;
-}
+import { mockRelay } from "./helpers";
 
 const game = (gameId: string, extra: Partial<ScheduleGame> = {}): ScheduleGame => ({
   gameId,

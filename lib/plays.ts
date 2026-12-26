@@ -5,7 +5,7 @@
 // stores these in game_plays; /api/live/game/[gameId] serves them from there.
 
 import { fetchRelayJson } from "./naver";
-import { clampPct, sleep } from "./utils";
+import { clampPct, jitter, sleep } from "./utils";
 
 const MAX_INNING = 15;
 
@@ -130,20 +130,28 @@ function extractPlays(tr: unknown, names: Map<string, string>, out: Map<number, 
  * Fetch one game's full per-plate detail, ordered by plate sequence. Aligns 1:1
  * with the stored win-prob series (same valid-metric filter).
  *
- * For a game in progress pass `live`: only the last two innings are fetched and
- * merged onto `live.prev`.
+ * For a game in progress pass `live`: only the last two innings (or everything
+ * since the last stored one, when ticks were missed) are fetched and merged onto
+ * `live.prev`. Without it the whole game is crawled, and the result is null when
+ * any inning could not be fetched, so a hole is never stored as the final detail.
  */
 export async function fetchGamePlays(
   gameId: string,
   live?: { currentInning: number; prev: PlayDetail[] },
-): Promise<PlayDetail[]> {
+): Promise<PlayDetail[] | null> {
   const byNo = new Map<number, PlayDetail>(live?.prev.map((p) => [p.no, p]));
-  const firstInning = live?.prev.length ? Math.max(1, live.currentInning - 1) : 1;
+  const lastStored = live?.prev.at(-1)?.inn;
+  const firstInning = live && lastStored ? Math.max(1, Math.min(live.currentInning - 1, lastStored)) : 1;
   const lastInning = live?.currentInning ?? MAX_INNING;
   const names = new Map<string, string>();
 
   for (let inn = firstInning; inn <= lastInning; inn++) {
-    const json = await fetchRelayJson(gameId, inn);
+    let json = await fetchRelayJson(gameId, inn);
+    if (!json && !live) {
+      await sleep(jitter(250, 600));
+      json = await fetchRelayJson(gameId, inn);
+      if (!json) return null;
+    }
     const tr = (json as { result?: { textRelayData?: unknown } })?.result?.textRelayData;
     if (!tr) continue;
     mergeNames(tr, names);
